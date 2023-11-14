@@ -2,7 +2,6 @@ package u_email
 
 import (
 	"fmt"
-	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_color"
 	"regexp"
 	"strings"
@@ -24,7 +23,8 @@ func (e Email) ColorCli() string {
 var regexpMask = regexp.MustCompile("[^a-zA-Z0-9]")
 
 func (e Email) Mask() EmailMasked {
-	m := config.V.MailjetMask
+	//m := config.V.MailjetMask
+	m := "false"
 	if m == "false" {
 		return EmailMasked(e.String())
 	}

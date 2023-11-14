@@ -16,7 +16,7 @@ func Load() {
 	V.AppRoot = "/src"
 	V.AppTmp = "/tmp"
 	V.AppTimeStart = time.Now()
-	V.AppVersion = "0.8.0"
+	V.AppVersion = "0.0.1"
 
 	// Authentication.
 	V.AuthenticationJwtDuration = initInt("NERK_CORE_AUTHENTICATION_JWT_DURATION", 10) // minutes
@@ -28,6 +28,10 @@ func Load() {
 	V.DatabasePass = initString("NERK_CORE_DATABASE_PASS", "postgres")
 	V.DatabasePort = initInt("NERK_CORE_DATABASE_PORT", 5432)
 	V.DatabaseUser = initString("NERK_CORE_DATABASE_USER", "postgres")
+
+	// Debug.
+	V.DebugIsDatabaseExplain = initBool("YARDIE_CORE_DEBUG_IS_DATABASE_EXPLAIN", false)
+	V.DebugIsResponseIndent = initBool("YARDIE_CORE_DEBUG_IS_RESPONSE_INDENT", false)
 
 	// Host.
 	V.Hostname = initString("HOSTNAME", "nerk-core")

@@ -2,11 +2,10 @@ package u_ctx
 
 import (
 	"nerk-core/src/common/utility/u_log"
-	"nerk-core/src/modules/audit/audit_type"
 )
 
 type Interface interface {
-	AuditTo() *audit_type.Context
+	//AuditTo() *audit_type.Context
 
 	Cancel()
 	Done() <-chan struct{}

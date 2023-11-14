@@ -1,6 +1,6 @@
 # nerk
 
-## Version `v0.8.0`
+## Version `v0.0.1`
 
 ## Development (aka `local` environment)
 

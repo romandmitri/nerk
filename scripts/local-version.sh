@@ -60,13 +60,13 @@ log_script_event "nerk-core"
 sed -i "s|AppVersion =.*|AppVersion = \"${VERSION}\"|g" "${PATH_ROOT}/services/nerk-core/src/common/config/service_config.go"
 echo "↳ $(green "file://${PATH_ROOT}/services/nerk-core/src/common/config/service_config.go")"
 
-log_script_event "nerk-dash"
-sed -i "0,/version.*/{s//version\": \"${VERSION}\",/}" "${PATH_ROOT}/services/nerk-dash/package.json"
-echo "↳ $(green "file://${PATH_ROOT}/services/nerk-dash/package.json")"
-
-log_script_event "nerk-web"
-sed -i "0,/version.*/{s//version\": \"${VERSION}\",/}" "${PATH_ROOT}/services/nerk-web/package.json"
-echo "↳ $(green "file://${PATH_ROOT}/services/nerk-web/package.json")"
-echo "↳ $(yellow "file://${PATH_ROOT}/services/nerk-web/src/modules/info/layout/release/ReleaseList.tsx")"
+#log_script_event "nerk-dash"
+#sed -i "0,/version.*/{s//version\": \"${VERSION}\",/}" "${PATH_ROOT}/services/nerk-dash/package.json"
+#echo "↳ $(green "file://${PATH_ROOT}/services/nerk-dash/package.json")"
+#
+#log_script_event "nerk-web"
+#sed -i "0,/version.*/{s//version\": \"${VERSION}\",/}" "${PATH_ROOT}/services/nerk-web/package.json"
+#echo "↳ $(green "file://${PATH_ROOT}/services/nerk-web/package.json")"
+#echo "↳ $(yellow "file://${PATH_ROOT}/services/nerk-web/src/modules/info/layout/release/ReleaseList.tsx")"
 
 log_script_end "$0"

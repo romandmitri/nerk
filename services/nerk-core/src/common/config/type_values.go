@@ -22,6 +22,10 @@ type values struct {
 	DatabasePort int
 	DatabaseUser string
 
+	// Debug.
+	DebugIsDatabaseExplain bool
+	DebugIsResponseIndent  bool
+
 	// Host.
 	Hostname string
 
