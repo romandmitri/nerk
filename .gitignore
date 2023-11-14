@@ -1,0 +1,13 @@
+.DS_Store
+!.gitkeep
+.idea
+.vsls.json
+.vscode
+
+# Just in case "yarn" is called from root folder.
+node_modules/
+yarn/
+/yarn.lock
+/package.json
+
+scripts/common/secrets/*

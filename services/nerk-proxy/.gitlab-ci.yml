@@ -1,0 +1,6 @@
+proxy prod:
+  script:
+    - cd services/nerk-proxy
+    # TODO: reidenzon - Do something!
+  stage: prod
+  when: manual

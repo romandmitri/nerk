@@ -1,0 +1,79 @@
+package config
+
+import (
+	"nerk-core/src/common/utility/u_error"
+	"nerk-core/src/common/utility/u_os"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+)
+
+func Load() {
+
+	// App.
+	V.AppEntry = u_os.GetArgIndex(1)
+	V.AppRoot = "/src"
+	V.AppTmp = "/tmp"
+	V.AppTimeStart = time.Now()
+	V.AppVersion = "0.8.0"
+
+	// Authentication.
+	V.AuthenticationJwtDuration = initInt("NERK_CORE_AUTHENTICATION_JWT_DURATION", 10) // minutes
+	V.AuthenticationJwtSecret = initByte("NERK_CORE_AUTHENTICATION_JWT_SECRET", "MISSING")
+
+	// Database.
+	V.DatabaseHost = initString("NERK_CORE_DATABASE_HOST", "nerk-database")
+	V.DatabaseName = initString("NERK_CORE_DATABASE_NAME", "postgres")
+	V.DatabasePass = initString("NERK_CORE_DATABASE_PASS", "postgres")
+	V.DatabasePort = initInt("NERK_CORE_DATABASE_PORT", 5432)
+	V.DatabaseUser = initString("NERK_CORE_DATABASE_USER", "postgres")
+
+	// Host.
+	V.Hostname = initString("HOSTNAME", "nerk-core")
+
+	// Log.
+	V.LogFormat = initString("NERK_CORE_LOG_FORMAT", "json")
+	V.LogIsSuppress = initBool("NERK_CORE_LOG_IS_SUPPRESS", false)
+	V.LogIsSync = initBool("NERK_CORE_LOG_IS_SYNC", false)
+	V.LogVerbosity = initString("NERK_CORE_LOG_VERBOSITY", "default")
+
+	// Url.
+	V.UrlBase = initString("NERK_CORE_URL_BASE", "MISSING")
+}
+
+func initBool(key string, def bool) bool {
+	if valueFromEnv, isSet := os.LookupEnv(key); isSet {
+		value, err := strconv.ParseBool(valueFromEnv)
+		u_error.Handle(err)
+		return value
+	}
+	return def
+}
+
+func initByte(key string, def string) []byte {
+	return []byte(initString(key, def))
+}
+
+func initInt(key string, defaultValue int) int {
+	if valueFromEnv, isSet := os.LookupEnv(key); isSet {
+		value, err := strconv.Atoi(valueFromEnv)
+		u_error.Handle(err)
+		return value
+	}
+	return defaultValue
+}
+
+func initString(key string, def string) string {
+	if valueFromEnv, isSet := os.LookupEnv(key); isSet {
+		return valueFromEnv
+	}
+	return def
+}
+
+func initStringList(key string, separator string, defaultValue []string) []string {
+	if value, ok := os.LookupEnv(string(key)); ok {
+		return strings.Split(value, separator)
+	}
+	return defaultValue
+}

@@ -1,0 +1,30 @@
+stages:
+  - runner
+  - build
+  - prod
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+  VERSION: v0.8.0
+
+  # https://hub.docker.com/_/docker
+  RUNNER_DOCKER_IMAGE: docker:23.0.1
+  RUNNER_DOCKER_IMAGE_DIND: docker:23.0.1-dind
+
+  RUNNER_IMAGE_TAG: $CI_REGISTRY_IMAGE/runner:$VERSION
+
+  SCRIPTS: $CI_PROJECT_DIR/services/nerk-runner/scripts
+
+image: $RUNNER_IMAGE_TAG
+
+services:
+  - $RUNNER_DOCKER_IMAGE_DIND
+
+#include:
+#  - local: services/nerk-core/.gitlab-ci.yml
+#  - local: services/nerk-proxy/.gitlab-ci.yml
+#  - local: services/nerk-web/.gitlab-ci.yml
+#  - local: services/nerk-gitlab-runner/.gitlab-ci.yml

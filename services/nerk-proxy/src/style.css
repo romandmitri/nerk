@@ -1,0 +1,10 @@
+* {
+	box-sizing: border-box;
+}
+
+body {
+	color: #000;
+	font-family: monospace;
+	font-weight: normal;
+	font-size: 14px;
+}

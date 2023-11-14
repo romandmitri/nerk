@@ -1,0 +1,14 @@
+.DS_Store
+!.gitkeep
+.idea
+.vsls.json
+.vscode
+
+/.cache
+/data
+/vendor
+/tmp
+
+# Builds.
+main
+gin-bin*

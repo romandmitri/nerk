@@ -1,0 +1,17 @@
+CORE_CONTAINER := nerk-core
+CORE_DIRECTORY := $$(pwd)/services/nerk-core
+
+nerk-core-local-bash:
+	@ docker exec -it ${CORE_CONTAINER} bash
+
+nerk-core-local-configure-post:
+	@ docker exec -it ${CORE_CONTAINER} scripts/local-configure.sh
+
+nerk-core-local-license:
+	@ docker exec -it ${CORE_CONTAINER} /src/main cli dev-license --verbosity=debug --verbose="$(verbose)"
+
+nerk-core-local-logs:
+	@ docker logs -f ${CORE_CONTAINER}
+
+nerk-core-local-test-unit:
+	@ docker exec -it ${CORE_CONTAINER} scripts/local-test-unit.sh --directory=${CORE_DIRECTORY} --package=$(package)

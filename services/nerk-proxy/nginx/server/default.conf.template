@@ -1,0 +1,34 @@
+# https://domains.google.com/registrar/9giggle.com/security
+# https://certbot.eff.org/instructions?ws=nginx&os=ubuntufocal&tab=standard
+
+server {
+	set $ip ${NERK_PROXY_IP};
+
+	listen 80 .nerk.ca;
+	listen [::]:80 .nerk.ca;
+# 	server_name .nerk.ca;
+
+	return 301 https://$host$request_uri;
+}
+
+server {
+	set $ip ${NERK_PROXY_IP};
+
+	listen 443 ssl .nerk.ca;
+	listen [::]:443 ssl .nerk.ca;
+# 	server_name .nerk.ca;
+
+	ssl_certificate /etc/letsencrypt/live/nerk.ca/fullchain.pem;
+	ssl_certificate_key /etc/letsencrypt/live/nerk.ca/privkey.pem;
+
+	charset utf-8;
+
+	client_max_body_size 128M;
+
+	root /var/www/html;
+	index index.html;
+#
+# 	location / {
+# 		proxy_pass http://$ip:401$uri?$args;
+# 	}
+}

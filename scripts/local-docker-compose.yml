@@ -1,0 +1,130 @@
+# https://docs.docker.com/compose/compose-file/compose-file-v3/
+version: "3.9"
+
+services:
+
+  nerk-core:
+    build:
+      context: ../services/nerk-core
+      dockerfile: Dockerfile.local
+    command: [ "bash", "-c", "gin --bin main --immediate --port 3000 --appPort 3001 run api" ]
+    container_name: nerk-core
+    depends_on:
+      - nerk-database
+      - nerk-database-migrate
+    env_file:
+      - common/secrets/nerk-secrets.env
+    environment:
+      GOCACHE: /src/.cache
+      GOPATH: /home/user/go
+      WAIT_HOSTS: nerk-database:5432
+    networks:
+      - nerk
+    ports:
+      - target: 3000
+        published: 402
+    volumes:
+      - type: bind
+        consistency: consistent
+        source: ${GOPATH}
+        target: /home/user/go
+      - type: bind
+        consistency: consistent
+        source: ../services/nerk-core
+        target: /src
+      - type: bind
+        consistency: consistent
+        source: ../scripts/common
+        target: /src/scripts/common
+    working_dir: /src
+
+  nerk-database:
+    build:
+      context: ../services/nerk-database
+      dockerfile: Dockerfile.local
+    command: [ "postgres", "-c", "config_file=/etc/postgresql/postgresql.conf" ]
+    container_name: nerk-database
+    env_file:
+      - common/secrets/nerk-secrets.env
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    networks:
+      - nerk
+    ports:
+      - target: 5432
+        published: 404
+    volumes:
+      - type: bind
+        consistency: consistent
+        source: ../services/nerk-database
+        target: /src
+      - type: bind
+        consistency: consistent
+        source: ../services/nerk-database/config/postgresql/postgresql.conf
+        target: /etc/postgresql/postgresql.conf
+      - type: bind
+        consistency: consistent
+        source: ../scripts/common
+        target: /src/scripts/common
+    working_dir: /src
+
+  nerk-database-migrate:
+    build:
+      context: ../services/nerk-database-migrate
+      dockerfile: Dockerfile.local
+    #    command: tail -f /dev/null
+    command: [ "bash", "-c", "/wait && tail -f /dev/null" ]
+    container_name: nerk-database-migrate
+    depends_on:
+      - nerk-database
+    env_file:
+      - common/secrets/nerk-secrets.env
+    environment:
+      WAIT_HOSTS: nerk-database:5432
+    networks:
+      - nerk
+    volumes:
+      - type: bind
+        consistency: consistent
+        source: ../services/nerk-database-migrate
+        target: /var/www/html
+      - type: bind
+        consistency: consistent
+        source: ../scripts/common
+        target: /var/www/html/scripts/common
+    working_dir: /var/www/html
+
+  nerk-proxy:
+    build:
+      context: ../services/nerk-proxy
+      dockerfile: Dockerfile.local
+    container_name: nerk-proxy
+    env_file:
+      - common/secrets/nerk-secrets.env
+    networks:
+      - nerk
+    ports:
+      - target: 80
+        published: 400
+    volumes:
+      - type: bind
+        consistency: consistent
+        read_only: true
+        source: ../services/nerk-proxy/nginx/local/default.conf.template
+        target: /etc/nginx/templates/default.conf.template
+      - type: bind
+        consistency: consistent
+        read_only: true
+        source: ../services/nerk-proxy/nginx/local/nginx.conf
+        target: /etc/nginx/nginx.conf
+      - type: bind
+        consistency: consistent
+        source: ../services/nerk-proxy/src
+        target: /var/www/html
+    working_dir: /var/www/html
+
+networks:
+  nerk:
+    name: nerk
