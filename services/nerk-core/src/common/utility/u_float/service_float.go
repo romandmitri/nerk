@@ -1,5 +1,11 @@
 package u_float
 
+import (
+	"math/rand"
+	"nerk-core/src/common/utility/u_error"
+	"strconv"
+)
+
 func Min(a, b float64) float64 {
 	if a < b {
 		return a
@@ -30,17 +36,13 @@ func Pointer(i float64) *float64 {
 	return &i
 }
 
-//
-//func RandomMinMax(min float64, max float64) float64 {
-//	if min >= max {
-//		return max
-//	}
-//	return rand.Intn(max-min+1) + min
-//}
+func RandomMinMax(min float64, max float64) float64 {
+	// https://stackoverflow.com/questions/49746992/generate-random-float64-numbers-in-specific-range-using-golang
+	return min + rand.Float64()*(max-min)
+}
 
-//
-//func StringFrom(in string) float64 {
-//	v, err := strconv.Atoi(in)
-//	u_error.Handle(err)
-//	return v
-//}
+func StringFrom(in string) float64 {
+	v, err := strconv.ParseFloat(in, 64)
+	u_error.Handle(err)
+	return v
+}

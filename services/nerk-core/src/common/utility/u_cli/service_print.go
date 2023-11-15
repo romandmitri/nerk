@@ -37,8 +37,8 @@ func Print(line string) {
 	timeNow := time.Now()
 
 	output := fmt.Sprintf("%s %s %s",
-		PrintPadString(14, u_color.CliGrey(timeNow.Sub(config.V.AppTimeStart).String())),
-		PrintPadString(10, u_runtime.GetMemoryAlloc()),
+		PrintPadRight(14, u_color.CliGrey(timeNow.Sub(config.V.AppTimeStart).String())),
+		PrintPadRight(10, u_runtime.GetMemoryAlloc()),
 		line,
 	)
 
@@ -46,8 +46,12 @@ func Print(line string) {
 	u_error.Handle(err)
 }
 
-// PrintPadString will left-pad input string with input pad value.
-func PrintPadString(pad int, input string) string {
+func PrintPadLeft(pad int, input string) string {
+	pad += u_int.Max(0, len(input)-u_color.CliLength(input))
+	return fmt.Sprintf("%"+strconv.Itoa(pad)+"s", input)
+}
+
+func PrintPadRight(pad int, input string) string {
 	pad += u_int.Max(0, len(input)-u_color.CliLength(input))
 	return fmt.Sprintf("%-"+strconv.Itoa(pad)+"s", input)
 }
@@ -62,6 +66,11 @@ func PrintLns(lines []string) {
 // PrintLn is a wrapper for Print with new line suffix.
 func PrintLn(line string) {
 	Print(line + "\n")
+}
+
+func PrintLnOk() {
+	Print("  ↳ ")
+	PrintEndOk()
 }
 
 // PrintEnd will print a simple line with a carriage return.
