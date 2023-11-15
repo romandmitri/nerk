@@ -16,3 +16,8 @@ func EdgeNew(in EdgeNewInstruction) *Edge {
 		Weight:       in.Weight,
 	}
 }
+
+func (e Edge) Compute() Value {
+	// TODO: reidenzon - Apply activation function!
+	return Value(e.Weight) * e.PreviousNode.Value
+}

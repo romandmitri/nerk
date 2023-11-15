@@ -10,6 +10,7 @@ import (
 	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_float"
 	"nerk-core/src/common/utility/u_int"
+	"nerk-core/src/common/utility/u_progress"
 	"nerk-core/src/modules/network"
 	"os"
 )
@@ -34,6 +35,9 @@ func (r *Runner) Run() {
 	r.GenerateNetwork()
 	r.GenerateNetworkInstances()
 	r.GenerateNetworkLayers()
+
+	r.TrainNetwork()
+	r.TestNetwork()
 }
 
 func (r *Runner) GenerateNetwork() {
@@ -106,4 +110,32 @@ func (r *Runner) GenerateNetworkLayers() {
 	})
 	u_cli.PrintEndOk()
 	r.Network.Layers.CliPrint()
+}
+
+func (r *Runner) TrainNetwork() {
+	u_cli.PrintLn("")
+	u_cli.Print("Train... ")
+
+	progress := u_progress.ProgressNew(len(r.Network.InstanceListTrain))
+	progressInterval := progress.TotalGet() / 10
+
+	// TODO: reidenzon - Run train loop more than once!
+	// https://youtu.be/9RN2Wr8xvro?si=bs9EgU3-Eqb42Hr_&t=430
+	for _, instance := range r.Network.InstanceListTrain {
+		progress.Increment()
+		progress.CliToAtInterval(progressInterval)
+
+		r.Network.Apply(instance)
+		// TODO: reidenzon - Determine loss... then do backpropagation.
+
+		if progress.IsInterval(progressInterval) {
+			r.Network.Layers.CliPrint()
+		}
+	}
+}
+
+func (r *Runner) TestNetwork() {
+	u_cli.PrintLn("")
+	u_cli.Print("Test... ")
+	u_cli.PrintEndMissing()
 }

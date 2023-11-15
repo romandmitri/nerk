@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
-	"nerk-core/src/common/utility/u_ctx"
 	"sync"
 )
 
@@ -28,7 +27,7 @@ func (p *Progress) CliTo() string {
 	return fmt.Sprintf("[%s/%d] %s", u_color.CliCyan(fmt.Sprint(p.partial)), p.total, p.PercentageGet())
 }
 
-func (p *Progress) CliToAtInterval(ctx u_ctx.Interface, in int) {
+func (p *Progress) CliToAtInterval(in int) {
 	if p.IsInterval(in) {
 		u_cli.PrintLn(p.CliTo())
 	}

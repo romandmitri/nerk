@@ -1,7 +1,7 @@
 package network
 
-type ValueList []*Value
+type ValueList []Value
 
-func (vl *ValueList) Append(in *Value) {
+func (vl *ValueList) Append(in Value) {
 	*vl = append(*vl, in)
 }

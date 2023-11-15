@@ -38,12 +38,28 @@ func LayerNew(in LayerNewInstruction) *Layer {
 	}
 }
 
-func (l Layer) CliPrint() {
-	//u_cli.PrintLn("")
+func (l *Layer) Apply(in *Instance) {
+	l.Nodes.Apply(in)
+}
+
+func (l Layer) CliPrintInput() {
 	u_cli.PrintLn(fmt.Sprintf("  ↳ Layer label[%s] bias[%s] nodes[%s]",
 		l.Label.CliString(),
 		l.Bias.Value.CliString(),
-		l.Nodes.CliLength(),
+		u_cli.PrintPadLeft(4, l.Nodes.CliLength()),
+	))
+	l.Nodes.CliPrintInput()
+}
+
+func (l Layer) CliPrint() {
+	u_cli.PrintLn(fmt.Sprintf("  ↳ Layer label[%s] bias[%s] nodes[%s]",
+		l.Label.CliString(),
+		l.Bias.Value.CliString(),
+		u_cli.PrintPadLeft(4, l.Nodes.CliLength()),
 	))
 	l.Nodes.CliPrint()
+}
+
+func (l Layer) Compute() {
+	l.Nodes.Compute()
 }

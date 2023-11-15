@@ -30,3 +30,11 @@ func EdgeListNew(previousLayer *Layer) EdgeList {
 func (el *EdgeList) Append(in *Edge) {
 	*el = append(*el, in)
 }
+
+func (el EdgeList) Compute() Value {
+	value := ValueNew(0)
+	for _, edge := range el {
+		value += edge.Compute()
+	}
+	return value
+}

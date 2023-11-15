@@ -7,11 +7,22 @@ import (
 
 type Value float64
 
-func ValueNew(in float64) *Value {
-	v := Value(in)
-	return &v
+func ValueNew(in float64) Value {
+	return Value(in)
 }
 
 func (v Value) CliString() string {
-	return u_color.CliBlue(fmt.Sprintf("%.2f", v))
+	c := u_color.ColorGrey
+	if v <= -1 {
+		c = u_color.ColorRedLight
+	} else if v < -.5 {
+		c = u_color.ColorRed
+	} else if v < 0 {
+		c = u_color.ColorYellow
+	} else if v < .5 && v != 0 {
+		c = u_color.ColorGreen
+	} else if v >= .5 {
+		c = u_color.ColorGreenLight
+	}
+	return u_color.CliColor(c, fmt.Sprintf("%.2f", v))
 }

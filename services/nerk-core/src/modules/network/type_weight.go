@@ -18,7 +18,7 @@ func (w Weight) CliString() string {
 		c = u_color.ColorRedLight
 	} else if w < 0 {
 		c = u_color.ColorRed
-	} else if w > 0 {
+	} else if w < .5 && w != 0 {
 		c = u_color.ColorGreen
 	} else if w >= .5 {
 		c = u_color.ColorGreenLight

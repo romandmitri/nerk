@@ -57,14 +57,23 @@ func (ll *LayerList) Append(in *Layer) {
 	*ll = append(*ll, in)
 }
 
+func (ll LayerList) Apply(in *Instance) {
+	ll.GetLayerInput().Apply(in)
+	for _, layer := range ll[1:] {
+		layer.Compute()
+	}
+}
+
 func (ll LayerList) CliPrint() {
 	u_cli.PrintLn("")
 	u_cli.PrintLn("Layers...")
-	ll.GetLayerInput().CliPrint()
+	ll.GetLayerInput().CliPrintInput()
 	for _, layer := range ll.GetLayerHiddenList() {
 		layer.CliPrint()
 	}
 	ll.GetLayerOutput().CliPrint()
+	u_cli.PrintLn("")
+	u_cli.PrintLn("")
 }
 
 func (ll LayerList) GetLayerInput() *Layer {
