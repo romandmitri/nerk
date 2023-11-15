@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
+	"nerk-core/src/modules/network/network_activator"
+	"nerk-core/src/modules/network/network_type"
 )
 
 type NodeList []*Node
@@ -11,6 +13,7 @@ type NodeList []*Node
 type NodeListNewInstruction struct {
 	PreviousLayer *Layer
 	NodeLabels    LabelList
+	Activator     network_activator.Activator
 }
 
 func NodeListNew(in NodeListNewInstruction) NodeList {
@@ -19,6 +22,7 @@ func NodeListNew(in NodeListNewInstruction) NodeList {
 		nodeList.Append(NodeNew(NodeNewInstruction{
 			Label:         label,
 			PreviousLayer: in.PreviousLayer,
+			Activator:     in.Activator,
 		}))
 	}
 	return nodeList
@@ -28,13 +32,9 @@ func (nl *NodeList) Append(in *Node) {
 	*nl = append(*nl, in)
 }
 
-func (nl NodeList) Apply(in *Instance) {
-	//for i, value := range in.Features {
-	//	node := nl[i]
-	//	node.Value = value
-	//}
+func (nl NodeList) ApplyValues(valueList network_type.ValueList) {
 	for i, node := range nl {
-		node.Value = in.Features[i]
+		node.Value = valueList[i]
 	}
 }
 
@@ -56,15 +56,14 @@ func (nl NodeList) CliPrintInput() {
 }
 
 func (nl NodeList) CliPrint() {
-	//u_cli.PrintLn(fmt.Sprintf("    ↳ Nodes... length[%s]",
-	//	nl.CliLength(),
-	//))
 	for i, node := range nl {
-		//if i >= 10 {
-		//	u_cli.PrintLn(fmt.Sprintf("      ↳ Node..."))
-		//	break
-		//}
 		node.CliPrint(i)
+	}
+}
+
+func (nl NodeList) CliPrintTruth() {
+	for i, node := range nl {
+		node.CliPrintTruth(i)
 	}
 }
 

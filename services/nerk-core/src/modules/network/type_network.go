@@ -11,7 +11,7 @@ func New() *Network {
 	return &Network{}
 }
 
-// Apply starts forward propagation with specified Instance example.
-func (n *Network) Apply(in *Instance) {
-	n.Layers.Apply(in)
+// ApplyInstance starts forward propagation with specified Instance example.
+func (n *Network) ApplyInstance(in *Instance) {
+	n.Layers.ApplyInstance(in)
 }

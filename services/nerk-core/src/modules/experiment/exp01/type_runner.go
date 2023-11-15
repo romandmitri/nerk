@@ -1,6 +1,7 @@
 package exp01
 
 import (
+	"bufio"
 	"encoding/csv"
 	"fmt"
 	"io"
@@ -8,10 +9,11 @@ import (
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_ctx"
 	"nerk-core/src/common/utility/u_error"
-	"nerk-core/src/common/utility/u_float"
 	"nerk-core/src/common/utility/u_int"
 	"nerk-core/src/common/utility/u_progress"
 	"nerk-core/src/modules/network"
+	"nerk-core/src/modules/network/network_activator_relu"
+	"nerk-core/src/modules/network/network_activator_sigmoid"
 	"os"
 )
 
@@ -20,14 +22,24 @@ type Runner struct {
 
 	Network *network.Network
 
-	DatasetLimit *int
+	InstanceLimit *int
+
+	Labels network.LabelList
+
+	EncoderFeatures *EncoderFeatures
+	EncoderTruths   *EncoderTruths
 }
 
 func RunnerNew(ctx u_ctx.Interface) *Runner {
 	return &Runner{
 		Ctx: ctx,
 
-		DatasetLimit: u_int.Pointer(1000),
+		InstanceLimit: u_int.Pointer(1000),
+
+		Labels: network.LabelListNew(10),
+
+		EncoderFeatures: &EncoderFeatures{},
+		EncoderTruths:   &EncoderTruths{},
 	}
 }
 
@@ -78,13 +90,13 @@ func (r *Runner) ReadDatasetIntoInstanceList(path string) network.InstanceList {
 			break
 		}
 		u_error.Handle(err)
-		instance := network.InstanceNew(row[0])
-		for _, field := range row[1:] {
-			v := network.ValueNew(u_float.StringFrom(field) / 255)
-			instance.Features.Append(v)
-		}
-		instanceList.Append(instance)
-		if r.DatasetLimit != nil && len(instanceList) >= *r.DatasetLimit {
+		label := network.Label(row[0])
+		instanceList.Append(network.InstanceNew(network.InstanceNewInstruction{
+			Label:    label,
+			Features: r.EncoderFeatures.Encode(row[1:]),
+			Truths:   r.EncoderTruths.Encode(r.Labels, label),
+		}))
+		if r.InstanceLimit != nil && len(instanceList) >= *r.InstanceLimit {
 			break
 		}
 	}
@@ -104,9 +116,11 @@ func (r *Runner) GenerateNetworkLayers() {
 	}
 
 	r.Network.Layers = network.LayerListNew(network.LayerListNewInstruction{
-		InputFeatures:       inputLabels,
-		NumberHiddenNeurons: []int{20},
-		OutputLabels:        network.LabelListNew(10),
+		InputFeatures:   inputLabels,
+		HiddenNeurons:   []int{20},
+		HiddenActivator: &network_activator_relu.Activator{},
+		OutputLabels:    r.Labels,
+		OutputActivator: &network_activator_sigmoid.Activator{},
 	})
 	u_cli.PrintEndOk()
 	r.Network.Layers.CliPrint()
@@ -114,23 +128,27 @@ func (r *Runner) GenerateNetworkLayers() {
 
 func (r *Runner) TrainNetwork() {
 	u_cli.PrintLn("")
-	u_cli.Print("Train... ")
+	u_cli.PrintLn("Train... ")
 
 	progress := u_progress.ProgressNew(len(r.Network.InstanceListTrain))
-	progressInterval := progress.TotalGet() / 10
+	//progressInterval := progress.TotalGet() / 10
 
 	// TODO: reidenzon - Run train loop more than once!
 	// https://youtu.be/9RN2Wr8xvro?si=bs9EgU3-Eqb42Hr_&t=430
 	for _, instance := range r.Network.InstanceListTrain {
 		progress.Increment()
-		progress.CliToAtInterval(progressInterval)
+		//progress.CliToAtInterval(progressInterval)
 
-		r.Network.Apply(instance)
+		u_cli.PrintLn("")
+		u_cli.PrintLn(fmt.Sprintf("Instance..."))
+		u_cli.PrintLn(fmt.Sprintf("  ↳ %s", progress.CliTo()))
+
+		r.Network.ApplyInstance(instance)
 		// TODO: reidenzon - Determine loss... then do backpropagation.
 
-		if progress.IsInterval(progressInterval) {
-			r.Network.Layers.CliPrint()
-		}
+		r.Network.Layers.CliPrint()
+		bufio.NewReader(os.Stdin).ReadBytes('\n')
+		//time.Sleep(time.Millisecond * 100)
 	}
 }
 

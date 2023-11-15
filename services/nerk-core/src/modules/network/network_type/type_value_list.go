@@ -1,4 +1,4 @@
-package network
+package network_type
 
 type ValueList []Value
 

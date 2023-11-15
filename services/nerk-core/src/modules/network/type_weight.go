@@ -12,18 +12,36 @@ func WeightNew() Weight {
 	return Weight(u_float.RandomMinMax(-.5, +.5))
 }
 
-func (w Weight) CliString() string {
-	c := u_color.ColorGrey
-	if w <= -.5 {
-		c = u_color.ColorRedLight
-	} else if w < 0 {
-		c = u_color.ColorRed
-	} else if w < .5 && w != 0 {
-		c = u_color.ColorGreen
-	} else if w >= .5 {
-		c = u_color.ColorGreenLight
+func (w Weight) CliColor() (u_color.Color, string) {
+	if w == 0 {
+		return u_color.ColorGrey, " "
 	}
-	return u_color.CliColor(c, w.String())
+	if w <= -1 {
+		return u_color.ColorRed, "▓"
+	}
+	if w < -.5 {
+		return u_color.ColorRed, "▒"
+	}
+	if w < 0 {
+		return u_color.ColorRed, "░"
+	}
+	if w < .25 {
+		return u_color.ColorGreen, "░"
+	}
+	if w < .5 {
+		return u_color.ColorGreen, "▒"
+	}
+	return u_color.ColorGreen, "▓"
+}
+
+func (w Weight) CliString() string {
+	color, _ := w.CliColor()
+	return u_color.CliColor(color, w.String())
+}
+
+func (w Weight) CliPixel() string {
+	color, pixel := w.CliColor()
+	return u_color.CliColor(color, pixel)
 }
 
 func (w Weight) String() string {

@@ -1,5 +1,7 @@
 package network
 
+import "nerk-core/src/modules/network/network_type"
+
 type EdgeList []*Edge
 
 func EdgeListNew(previousLayer *Layer) EdgeList {
@@ -31,8 +33,8 @@ func (el *EdgeList) Append(in *Edge) {
 	*el = append(*el, in)
 }
 
-func (el EdgeList) Compute() Value {
-	value := ValueNew(0)
+func (el EdgeList) Compute() network_type.Value {
+	value := network_type.ValueNew(0)
 	for _, edge := range el {
 		value += edge.Compute()
 	}
