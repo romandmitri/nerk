@@ -37,7 +37,7 @@ func Print(line string) {
 	timeNow := time.Now()
 
 	output := fmt.Sprintf("%s %s %s",
-		PrintPadRight(14, u_color.CliGrey(timeNow.Sub(config.V.AppTimeStart).String())),
+		PrintPadRight(16, u_color.CliGrey(timeNow.Sub(config.V.AppTimeStart).String())),
 		PrintPadRight(10, u_runtime.GetMemoryAlloc()),
 		line,
 	)

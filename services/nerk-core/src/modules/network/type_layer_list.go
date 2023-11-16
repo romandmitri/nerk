@@ -3,13 +3,13 @@ package network
 import (
 	"fmt"
 	"nerk-core/src/common/utility/u_cli"
-	"nerk-core/src/modules/network/network_activator"
 )
 
 // Deprecated: TODO: reidenzon - Refactor into LayerCollection instead?!
 type LayerList []*Layer
 
 type LayerListNewInstruction struct {
+	Network *Network
 
 	// InputFeatures is a LabelList for each Node (aka feature) in the input Layer.
 	// In a 28x28 image there are 784 features.
@@ -19,12 +19,12 @@ type LayerListNewInstruction struct {
 	// This post says number of hidden neurons should be less than 2x of NumberInputFeatures value.
 	// https://datascience.stackexchange.com/questions/28614/number-of-neurons-for-mnist-dataset-using-mlp
 	HiddenNeurons   []int
-	HiddenActivator network_activator.Activator
+	HiddenActivator Activator
 
 	// OutputLabels is a LabelList for each Node in the output Layer.
 	// There are 10 labels for 0,1,2...8,9 numbers.
 	OutputLabels    LabelList
-	OutputActivator network_activator.Activator
+	OutputActivator Activator
 }
 
 func LayerListNew(in LayerListNewInstruction) LayerList {
@@ -32,19 +32,22 @@ func LayerListNew(in LayerListNewInstruction) LayerList {
 
 	// Input.
 	layerList.Append(LayerNew(LayerNewInstruction{
+		Network:    in.Network,
 		Type:       LayerTypeInput,
 		Label:      "input",
 		IsBias:     true,
 		NodeLabels: in.InputFeatures,
+		Activator:  &ActivatorOne{},
 	}))
 
 	// Hidden.
 	for i, n := range in.HiddenNeurons {
 		layerList.Append(LayerNew(LayerNewInstruction{
+			Network:       in.Network,
 			Type:          LayerTypeHidden,
 			Label:         Label(fmt.Sprintf("hidden-%02d", i+1)),
 			IsBias:        true,
-			PreviousLayer: layerList.Last(),
+			LayerPrevious: layerList.Last(),
 			NodeLabels:    LabelListNew(n),
 			Activator:     in.HiddenActivator,
 		}))
@@ -52,19 +55,22 @@ func LayerListNew(in LayerListNewInstruction) LayerList {
 
 	// Output.
 	layerList.Append(LayerNew(LayerNewInstruction{
+		Network:       in.Network,
 		Type:          LayerTypeOutput,
 		Label:         "output",
-		PreviousLayer: layerList.Last(),
+		LayerPrevious: layerList.Last(),
 		NodeLabels:    in.OutputLabels,
 		Activator:     in.OutputActivator,
 	}))
 
 	// Truth.
 	layerList.Append(LayerNew(LayerNewInstruction{
+		Network:       in.Network,
 		Type:          LayerTypeTruth,
 		Label:         "truth",
-		PreviousLayer: layerList.Last(),
+		LayerPrevious: layerList.Last(),
 		NodeLabels:    in.OutputLabels,
+		Activator:     &ActivatorOne{},
 	}))
 
 	return layerList
@@ -79,7 +85,7 @@ func (ll LayerList) ApplyInstance(in *Instance) {
 	ll.GetLayer(LayerTypeTruth).ApplyValues(in.Truths)
 	for _, layer := range ll {
 		if LayerTypeListCompute.IsHas(layer.Type) {
-			layer.Compute()
+			layer.CompueteValues()
 		}
 	}
 }
@@ -90,12 +96,10 @@ func (ll LayerList) CliPrint() {
 	ll.GetLayer(LayerTypeInput).CliPrintInput()
 	for _, layer := range ll {
 		if layer.Type == LayerTypeHidden {
-			layer.CliPrint()
+			layer.CliPrintHidden()
 		}
 	}
-	ll.GetLayer(LayerTypeOutput).CliPrint()
-	ll.GetLayer(LayerTypeTruth).CliPrintTruth()
-	u_cli.PrintLn("")
+	ll.GetLayer(LayerTypeOutput).CliPrintOutput()
 	u_cli.PrintLn("")
 }
 func (ll LayerList) GetLayer(t LayerType) *Layer {

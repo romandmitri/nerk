@@ -1,7 +1,6 @@
 package u_ctxtype_cli
 
 import (
-	"errors"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_ctx/u_ctxtype"
 	"nerk-core/src/common/utility/u_ctx/u_ctxtype_boot"
@@ -64,7 +63,7 @@ func (ctx *Context) EntryGet() u_ctxtype.Entry {
 
 func (ctx *Context) Fail(m string) {
 	u_cli.PrintEndFail()
-	u_error.Handle(errors.New(m))
+	u_error.Throw(m)
 }
 
 func (ctx *Context) GetArgKeyString(key string) *string {

@@ -1,25 +1,38 @@
 package network
 
-import "nerk-core/src/modules/network/network_type"
-
 type Edge struct {
-	PreviousNode *Node
-	Weight       Weight
+	NodePrevious *Node
+	NodeNext     *Node
+
+	Weight Weight
 }
 
 type EdgeNewInstruction struct {
-	PreviousNode *Node
-	Weight       Weight
+	NodePrevious *Node
+	NodeNext     *Node
+
+	Weight Weight
 }
 
 func EdgeNew(in EdgeNewInstruction) *Edge {
-	return &Edge{
-		PreviousNode: in.PreviousNode,
+	edge := &Edge{
+		NodePrevious: in.NodePrevious,
+		NodeNext:     in.NodeNext,
 		Weight:       in.Weight,
 	}
+	in.NodePrevious.EdgesNext.Append(edge)
+	return edge
 }
 
-func (e Edge) Compute() network_type.Value {
+func (e Edge) ComputeValue() Value {
 	// TODO: reidenzon - ApplyValues activation function!
-	return network_type.Value(e.Weight) * e.PreviousNode.Value
+	return Value(e.Weight) * e.NodePrevious.Value
+}
+
+func (e *Edge) ComputeWeight() {
+	// https://www.youtube.com/watch?v=9RN2Wr8xvro&t=430s
+	n := e.NodeNext
+	learnRate := n.Layer.Network.Learner.Rate
+	e.Weight += Weight(-learnRate * n.Activator.Deactivate(n.Delta))
+	//e.Weight += Weight(-learnRate * delta)
 }

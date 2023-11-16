@@ -1,19 +1,18 @@
 package network
 
-import "nerk-core/src/modules/network/network_type"
-
+// Deprecated: TODO: reidenzon - Rename to [Example] instead?!
 // https://machinelearningmastery.com/data-learning-and-modeling/
-
+// https://developers.google.com/machine-learning/glossary#example
 type Instance struct {
 	Label    Label
-	Features network_type.ValueList
-	Truths   network_type.ValueList
+	Features ValueList
+	Truths   ValueList
 }
 
 type InstanceNewInstruction struct {
 	Label    Label
-	Features network_type.ValueList
-	Truths   network_type.ValueList
+	Features ValueList
+	Truths   ValueList
 }
 
 func InstanceNew(in InstanceNewInstruction) *Instance {

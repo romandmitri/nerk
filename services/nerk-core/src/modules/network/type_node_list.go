@@ -4,24 +4,26 @@ import (
 	"fmt"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
-	"nerk-core/src/modules/network/network_activator"
-	"nerk-core/src/modules/network/network_type"
 )
 
 type NodeList []*Node
 
 type NodeListNewInstruction struct {
-	PreviousLayer *Layer
-	NodeLabels    LabelList
-	Activator     network_activator.Activator
+	LayerPrevious *Layer
+	Layer         *Layer
+
+	NodeLabels LabelList
+	Activator  Activator
 }
 
 func NodeListNew(in NodeListNewInstruction) NodeList {
 	nodeList := make(NodeList, 0, len(in.NodeLabels))
-	for _, label := range in.NodeLabels {
+	for i, label := range in.NodeLabels {
 		nodeList.Append(NodeNew(NodeNewInstruction{
+			Index:         i,
 			Label:         label,
-			PreviousLayer: in.PreviousLayer,
+			LayerPrevious: in.LayerPrevious,
+			Layer:         in.Layer,
 			Activator:     in.Activator,
 		}))
 	}
@@ -32,7 +34,7 @@ func (nl *NodeList) Append(in *Node) {
 	*nl = append(*nl, in)
 }
 
-func (nl NodeList) ApplyValues(valueList network_type.ValueList) {
+func (nl NodeList) ApplyValues(valueList ValueList) {
 	for i, node := range nl {
 		node.Value = valueList[i]
 	}
@@ -55,20 +57,56 @@ func (nl NodeList) CliPrintInput() {
 	}
 }
 
-func (nl NodeList) CliPrint() {
-	for i, node := range nl {
-		node.CliPrint(i)
-	}
-}
-
-func (nl NodeList) CliPrintTruth() {
-	for i, node := range nl {
-		node.CliPrintTruth(i)
-	}
-}
-
-func (nl NodeList) Compute() {
+func (nl NodeList) CliPrintHidden() {
 	for _, node := range nl {
-		node.Compute()
+		node.CliPrintHidden()
 	}
+}
+
+func (nl NodeList) CliPrintOutput() {
+	for _, node := range nl {
+		node.CliPrintOutput()
+	}
+}
+
+func (nl NodeList) ComputeDeltas() {
+	for _, node := range nl {
+		node.ComputeDelta()
+	}
+}
+
+func (nl NodeList) ComputeValues() {
+	for _, node := range nl {
+		node.ComputeValue()
+	}
+}
+
+func (nl NodeList) ComputeWeights() {
+	for _, node := range nl {
+		node.ComputeWeights()
+	}
+}
+
+func (nl NodeList) LayerNextSet(in *Layer) {
+	for _, node := range nl {
+		node.LayerNext = in
+	}
+}
+
+func (nl NodeList) NodeWithMaxValue() *Node {
+	var node *Node
+	for _, n := range nl {
+		if node == nil || n.Value > node.Value {
+			node = n
+		}
+	}
+	return node
+}
+
+func (nl NodeList) Values() ValueList {
+	valueList := make(ValueList, 0, len(nl))
+	for _, node := range nl {
+		valueList.Append(node.Value)
+	}
+	return valueList
 }

@@ -1,4 +1,4 @@
-package network_type
+package network
 
 import (
 	"fmt"
@@ -37,9 +37,13 @@ func (v Value) CliPixel() string {
 
 func (v Value) CliString() string {
 	color, _ := v.CliColor()
-	return u_color.CliColor(color, fmt.Sprintf("%.2f", v))
+	return u_color.CliColor(color, v.String())
 }
 
 func (v Value) Float64() float64 {
 	return float64(v)
+}
+
+func (v Value) String() string {
+	return fmt.Sprintf("%.2f", v)
 }

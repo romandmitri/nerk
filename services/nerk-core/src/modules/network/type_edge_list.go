@@ -1,28 +1,47 @@
 package network
 
-import "nerk-core/src/modules/network/network_type"
-
 type EdgeList []*Edge
 
-func EdgeListNew(previousLayer *Layer) EdgeList {
-	if previousLayer == nil {
-		return EdgeList{}
+type EdgeListNewInstruction struct {
+	LayerPrevious *Layer
+	NodeNext      *Node
+}
+
+func EdgeListNew(in EdgeListNewInstruction) EdgeList {
+	edgeList := EdgeList{}
+
+	if in.LayerPrevious == nil {
+		return edgeList
 	}
 
-	edgeList := make(EdgeList, 0, 1+len(previousLayer.Nodes))
-
 	// Bias.
-	edgeList.Append(EdgeNew(EdgeNewInstruction{
-		PreviousNode: previousLayer.Bias,
-		Weight:       0,
-	}))
+	if in.LayerPrevious.Bias != nil {
+		edgeList.Append(EdgeNew(EdgeNewInstruction{
+			NodePrevious: in.LayerPrevious.Bias,
+			NodeNext:     in.NodeNext,
+			Weight:       0,
+		}))
+	}
+
+	isLayerTruth := in.NodeNext.Layer.Type == LayerTypeTruth
 
 	// Nodes.
-	for _, node := range previousLayer.Nodes {
+	for _, nodePrevious := range in.LayerPrevious.Nodes {
+
+		// TODO: reidenzon - Load weights from a source!
+		weight := WeightNew()
+
+		if isLayerTruth {
+			weight = 1
+			if nodePrevious.Index != in.NodeNext.Index {
+				continue
+			}
+		}
+
 		edgeList.Append(EdgeNew(EdgeNewInstruction{
-			PreviousNode: node,
-			// TODO: reidenzon - Load weights from a source!
-			Weight: WeightNew(),
+			NodePrevious: nodePrevious,
+			NodeNext:     in.NodeNext,
+			Weight:       weight,
 		}))
 	}
 
@@ -33,10 +52,17 @@ func (el *EdgeList) Append(in *Edge) {
 	*el = append(*el, in)
 }
 
-func (el EdgeList) Compute() network_type.Value {
-	value := network_type.ValueNew(0)
+func (el EdgeList) ComputeValue() Value {
+	value := ValueNew(0)
 	for _, edge := range el {
-		value += edge.Compute()
+		value += edge.ComputeValue()
 	}
 	return value
+}
+
+func (el EdgeList) ComputeWeights() {
+	// https://youtu.be/9RN2Wr8xvro?si=-Wk2_skxhEqSyi8p&t=765
+	for _, edge := range el {
+		edge.ComputeWeight()
+	}
 }

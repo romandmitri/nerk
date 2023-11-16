@@ -1,7 +1,6 @@
 package exp01
 
 import (
-	"bufio"
 	"encoding/csv"
 	"fmt"
 	"io"
@@ -12,9 +11,8 @@ import (
 	"nerk-core/src/common/utility/u_int"
 	"nerk-core/src/common/utility/u_progress"
 	"nerk-core/src/modules/network"
-	"nerk-core/src/modules/network/network_activator_relu"
-	"nerk-core/src/modules/network/network_activator_sigmoid"
 	"os"
+	"time"
 )
 
 type Runner struct {
@@ -34,7 +32,9 @@ func RunnerNew(ctx u_ctx.Interface) *Runner {
 	return &Runner{
 		Ctx: ctx,
 
-		InstanceLimit: u_int.Pointer(1000),
+		//InstanceLimit: u_int.Pointer(1000),
+		InstanceLimit: u_int.Pointer(10000),
+		//InstanceLimit: u_int.Pointer(60000),
 
 		Labels: network.LabelListNew(10),
 
@@ -56,6 +56,8 @@ func (r *Runner) GenerateNetwork() {
 	u_cli.PrintLn("")
 	u_cli.Print("Network... ")
 	r.Network = network.New()
+	r.Network.Losser = &network.LosserL2{}
+	r.Network.Learner = network.LearnerNew()
 	u_cli.PrintEndOk()
 }
 
@@ -116,11 +118,12 @@ func (r *Runner) GenerateNetworkLayers() {
 	}
 
 	r.Network.Layers = network.LayerListNew(network.LayerListNewInstruction{
+		Network:         r.Network,
 		InputFeatures:   inputLabels,
 		HiddenNeurons:   []int{20},
-		HiddenActivator: &network_activator_relu.Activator{},
+		HiddenActivator: &network.ActivatorRelu{},
 		OutputLabels:    r.Labels,
-		OutputActivator: &network_activator_sigmoid.Activator{},
+		OutputActivator: &network.ActivatorSigmoid{},
 	})
 	u_cli.PrintEndOk()
 	r.Network.Layers.CliPrint()
@@ -131,24 +134,32 @@ func (r *Runner) TrainNetwork() {
 	u_cli.PrintLn("Train... ")
 
 	progress := u_progress.ProgressNew(len(r.Network.InstanceListTrain))
-	//progressInterval := progress.TotalGet() / 10
+	progressInterval := progress.TotalGet() / 100
 
-	// TODO: reidenzon - Run train loop more than once!
+	// TODO: reidenzon - Run train loop more than once! Use [epoch] keyword.
+	// https://developers.google.com/machine-learning/glossary#epoch
 	// https://youtu.be/9RN2Wr8xvro?si=bs9EgU3-Eqb42Hr_&t=430
 	for _, instance := range r.Network.InstanceListTrain {
 		progress.Increment()
-		//progress.CliToAtInterval(progressInterval)
+
+		r.Network.ApplyInstance(instance)
+		r.Network.ComputeResult()
+		r.Network.BackPropagate()
+
+		if !progress.IsInterval(progressInterval) {
+			continue
+		}
 
 		u_cli.PrintLn("")
 		u_cli.PrintLn(fmt.Sprintf("Instance..."))
 		u_cli.PrintLn(fmt.Sprintf("  ↳ %s", progress.CliTo()))
 
-		r.Network.ApplyInstance(instance)
-		// TODO: reidenzon - Determine loss... then do backpropagation.
-
 		r.Network.Layers.CliPrint()
-		bufio.NewReader(os.Stdin).ReadBytes('\n')
-		//time.Sleep(time.Millisecond * 100)
+		r.Network.Result.CliPrint()
+
+		time.Sleep(time.Millisecond * 100)
+		//time.Sleep(time.Millisecond * 200)
+		//bufio.NewReader(os.Stdin).ReadBytes('\n')
 	}
 }
 
