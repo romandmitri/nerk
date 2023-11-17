@@ -7,7 +7,7 @@ import (
 	"nerk-core/src/common/utility/u_color"
 )
 
-type Result struct {
+type InstanceResult struct {
 	IsCorrect bool
 
 	LabelOutput Label
@@ -16,12 +16,12 @@ type Result struct {
 	Loss Value
 }
 
-type ResultNewInstruction struct {
+type InstanceResultNewInstruction struct {
 	Network *Network
 }
 
-func ResultNew(in ResultNewInstruction) *Result {
-	result := &Result{}
+func InstanceResultNew(in InstanceResultNewInstruction) *InstanceResult {
+	result := &InstanceResult{}
 
 	layerOutput := in.Network.Layers.GetLayer(LayerTypeOutput)
 	layerTruth := in.Network.Layers.GetLayer(LayerTypeTruth)
@@ -35,9 +35,10 @@ func ResultNew(in ResultNewInstruction) *Result {
 	return result
 }
 
-func (r *Result) CliPrint() {
-	u_cli.PrintLn(fmt.Sprintf("  ↳ Result... label[%s] loss[%s] is[%s]",
+func (r *InstanceResult) CliPrint() {
+	u_cli.PrintLn(fmt.Sprintf("  ↳ InstasnceResult... output[%s] truth[%s] loss[%s] is[%s]",
 		r.LabelOutput.CliString(),
+		r.LabelTruth.CliString(),
 		u_color.CliRed(r.Loss.String()),
 		u_bool.CliString(&r.IsCorrect),
 	))

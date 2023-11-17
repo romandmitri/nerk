@@ -12,7 +12,6 @@ import (
 	"nerk-core/src/common/utility/u_progress"
 	"nerk-core/src/modules/network"
 	"os"
-	"time"
 )
 
 type Runner struct {
@@ -20,7 +19,8 @@ type Runner struct {
 
 	Network *network.Network
 
-	InstanceLimit *int
+	LimitEpoch    int
+	LimitInstance *int
 
 	Labels network.LabelList
 
@@ -32,9 +32,10 @@ func RunnerNew(ctx u_ctx.Interface) *Runner {
 	return &Runner{
 		Ctx: ctx,
 
-		//InstanceLimit: u_int.Pointer(1000),
-		InstanceLimit: u_int.Pointer(10000),
-		//InstanceLimit: u_int.Pointer(60000),
+		LimitEpoch: 3,
+
+		//LimitInstance: u_int.Pointer(10000),
+		LimitInstance: u_int.Pointer(60000),
 
 		Labels: network.LabelListNew(10),
 
@@ -98,7 +99,7 @@ func (r *Runner) ReadDatasetIntoInstanceList(path string) network.InstanceList {
 			Features: r.EncoderFeatures.Encode(row[1:]),
 			Truths:   r.EncoderTruths.Encode(r.Labels, label),
 		}))
-		if r.InstanceLimit != nil && len(instanceList) >= *r.InstanceLimit {
+		if r.LimitInstance != nil && len(instanceList) >= *r.LimitInstance {
 			break
 		}
 	}
@@ -134,38 +135,79 @@ func (r *Runner) TrainNetwork() {
 	u_cli.PrintLn("")
 	u_cli.PrintLn("Train... ")
 
-	progress := u_progress.ProgressNew(len(r.Network.InstanceListTrain))
-	progressInterval := progress.TotalGet() / 100
+	pEpoch := u_progress.ProgressNew(r.LimitEpoch)
 
-	// TODO: reidenzon - Run train loop more than once! Use [epoch] keyword.
-	// https://developers.google.com/machine-learning/glossary#epoch
-	// https://youtu.be/9RN2Wr8xvro?si=bs9EgU3-Eqb42Hr_&t=430
-	for _, instance := range r.Network.InstanceListTrain {
-		progress.Increment()
+	for {
+		// https://developers.google.com/machine-learning/glossary#epoch
+		// https://youtu.be/9RN2Wr8xvro?si=bs9EgU3-Eqb42Hr_&t=430
+		pEpoch.Increment()
 
-		r.Network.ApplyInstance(instance)
-		r.Network.ComputeResult()
-		r.Network.BackPropagate()
+		pInstance := u_progress.ProgressNew(len(r.Network.InstanceListTrain))
+		pInstanceInterval := pInstance.TotalGet() / 100
 
-		if !progress.IsInterval(progressInterval) {
-			continue
+		for _, instance := range r.Network.InstanceListTrain {
+			pInstance.Increment()
+
+			r.Network.ApplyInstance(instance)
+			r.Network.BackPropagate()
+
+			if !pInstance.IsInterval(pInstanceInterval) {
+				continue
+			}
+
+			u_cli.PrintLn("")
+			u_cli.PrintLn(fmt.Sprintf("Training... "))
+			u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", pEpoch.CliTo()))
+			u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", pInstance.CliTo()))
+
+			//r.Network.Layers.CliPrint()
+			instance.Result.CliPrint()
+
+			// TODO: reidenzon - Add input parse to pause/execute...
+			//time.Sleep(time.Millisecond * 100)
+			//bufio.NewReader(os.Stdin).ReadBytes('\n')
 		}
 
-		u_cli.PrintLn("")
-		u_cli.PrintLn(fmt.Sprintf("Instance..."))
-		u_cli.PrintLn(fmt.Sprintf("  ↳ %s", progress.CliTo()))
-
-		r.Network.Layers.CliPrint()
-		r.Network.Result.CliPrint()
-
-		// TODO: reidenzon - Add input parse to pause/execute...
-		time.Sleep(time.Millisecond * 100)
-		//bufio.NewReader(os.Stdin).ReadBytes('\n')
+		if pEpoch.PartialGet() == r.LimitEpoch {
+			break
+		}
 	}
 }
 
 func (r *Runner) TestNetwork() {
 	u_cli.PrintLn("")
 	u_cli.Print("Test... ")
-	u_cli.PrintEndMissing()
+
+	pInstance := u_progress.ProgressNew(len(r.Network.InstanceListTest))
+	pInstanceInterval := pInstance.TotalGet() / 10
+
+	networkResult := network.NetworkResultNew()
+
+	for _, instance := range r.Network.InstanceListTest {
+		pInstance.Increment()
+
+		r.Network.ApplyInstance(instance)
+
+		networkResult.Success.TotalIncrement()
+		if instance.Result.IsCorrect {
+			networkResult.Success.Increment()
+		}
+
+		if !pInstance.IsInterval(pInstanceInterval) {
+			continue
+		}
+
+		u_cli.PrintLn("")
+		u_cli.PrintLn(fmt.Sprintf("Testing... "))
+		u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", pInstance.CliTo()))
+
+		r.Network.Layers.CliPrint()
+		instance.Result.CliPrint()
+
+		//time.Sleep(time.Millisecond * 100)
+	}
+
+	u_cli.PrintLn("")
+	u_cli.PrintLn(fmt.Sprintf("Testing... "))
+	networkResult.CliPrint()
 }

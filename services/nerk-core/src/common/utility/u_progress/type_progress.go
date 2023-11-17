@@ -70,3 +70,7 @@ func (p *Progress) PercentageGet() string {
 func (p *Progress) TotalGet() int {
 	return p.total
 }
+
+func (p *Progress) TotalIncrement() {
+	p.total++
+}

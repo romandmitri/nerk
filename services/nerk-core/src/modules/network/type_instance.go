@@ -7,6 +7,8 @@ type Instance struct {
 	Label    Label
 	Features ValueList
 	Truths   ValueList
+
+	Result *InstanceResult
 }
 
 type InstanceNewInstruction struct {
