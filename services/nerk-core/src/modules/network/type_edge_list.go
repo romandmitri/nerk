@@ -23,6 +23,7 @@ func EdgeListNew(in EdgeListNewInstruction) EdgeList {
 		}))
 	}
 
+	isLayerOutput := in.NodeNext.Layer.Type == LayerTypeOutput
 	isLayerTruth := in.NodeNext.Layer.Type == LayerTypeTruth
 
 	// Nodes.
@@ -30,6 +31,10 @@ func EdgeListNew(in EdgeListNewInstruction) EdgeList {
 
 		// TODO: reidenzon - Load weights from a source!
 		weight := WeightNew()
+
+		if isLayerOutput {
+			weight = 0
+		}
 
 		if isLayerTruth {
 			weight = 1

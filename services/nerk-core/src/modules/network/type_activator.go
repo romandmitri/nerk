@@ -4,6 +4,9 @@ package network
 
 type Activator interface {
 	Activate(Value) Value
+	ActivateNodes(NodeList)
+
 	Deactivate(Value) Value
+
 	CliString() string
 }

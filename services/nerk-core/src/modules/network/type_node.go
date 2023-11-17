@@ -18,8 +18,6 @@ type Node struct {
 	EdgesPrevious EdgeList
 	EdgesNext     EdgeList
 
-	Activator Activator
-
 	ValueRaw    Value
 	ValueNormal Value
 
@@ -36,8 +34,7 @@ type NodeNewInstruction struct {
 
 	IsEdgesPrevious bool
 
-	Activator Activator
-	Value     Value
+	Value Value
 }
 
 func NodeNew(in NodeNewInstruction) *Node {
@@ -51,8 +48,6 @@ func NodeNew(in NodeNewInstruction) *Node {
 
 		EdgesPrevious: EdgeList{},
 		EdgesNext:     EdgeList{},
-
-		Activator: in.Activator,
 
 		ValueRaw:    in.Value,
 		ValueNormal: in.Value,
@@ -85,7 +80,7 @@ func (n Node) CliPrintHidden() {
 		u_cli.PrintPadLeft(2, u_color.CliYellow(fmt.Sprintf("%d", n.Index))),
 		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesPrevious))),
 		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesNext))),
-		n.Activator.CliString(),
+		n.Layer.Activator.CliString(),
 		u_cli.PrintPadLeft(8, n.ValueRaw.CliString()),
 		u_cli.PrintPadLeft(5, n.ValueNormal.CliString()),
 		u_cli.PrintPadLeft(5, n.DeltaNormal.CliString()),
@@ -93,11 +88,12 @@ func (n Node) CliPrintHidden() {
 	length := len(n.EdgesPrevious)
 	if length > 0 {
 		count := 0
-		limit := 96
+		//limit := 96
+		limit := 256
 		u_cli.PrintOut(" <= [ ")
 		for i, edge := range n.EdgesPrevious {
 			if length >= limit {
-				if i <= 400 {
+				if i <= 256 {
 					continue
 				}
 			}
@@ -122,8 +118,8 @@ func (n Node) CliPrintOutput() {
 		u_cli.PrintPadRight(2, n.Label.CliString()),
 		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesPrevious))),
 		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesNext))),
-		n.Activator.CliString(),
-		u_cli.PrintPadLeft(5, n.ValueRaw.CliString()),
+		n.Layer.Activator.CliString(),
+		u_cli.PrintPadLeft(7, n.ValueRaw.CliString()),
 		u_cli.PrintPadLeft(5, n.ValueNormal.CliString()),
 		u_cli.PrintPadLeft(5, nTruth.ValueNormal.CliString()),
 		u_cli.PrintPadLeft(5, n.DeltaNormal.CliString()),
@@ -153,14 +149,13 @@ func (n *Node) ComputeDelta() {
 	for _, e := range n.EdgesNext {
 		n1 := e.NodePrevious
 		n2 := e.NodeNext
-		n.DeltaNormal += Value(e.Weight) * n2.DeltaNormal * n2.Activator.Deactivate(n1.ValueNormal)
+		n.DeltaNormal += Value(e.Weight) * n2.DeltaNormal * n2.Layer.Activator.Deactivate(n1.ValueNormal)
 	}
 }
 
-func (n *Node) ComputeValue() {
-	// https://developers.google.com/machine-learning/glossary#weighted_sum
+func (n *Node) ComputeRaw() {
 	n.ValueRaw = n.EdgesPrevious.ComputeValueRaw()
-	n.ValueNormal = n.Activator.Activate(n.ValueRaw)
+	//n.ValueNormal = n.Layer.Activator.Activate(n.ValueRaw)
 }
 
 func (n *Node) ComputeWeights() {

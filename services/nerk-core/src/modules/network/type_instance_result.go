@@ -13,7 +13,7 @@ type InstanceResult struct {
 	LabelOutput Label
 	LabelTruth  Label
 
-	Loss Value
+	Loss Loss
 }
 
 type InstanceResultNewInstruction struct {
@@ -36,7 +36,7 @@ func InstanceResultNew(in InstanceResultNewInstruction) *InstanceResult {
 }
 
 func (r *InstanceResult) CliPrint() {
-	u_cli.PrintLn(fmt.Sprintf("  ↳ InstasnceResult... output[%s] truth[%s] loss[%s] is[%s]",
+	u_cli.PrintLn(fmt.Sprintf("  ↳ InstanceResult... output[%s]?=[%s] loss[%s] is[%s]",
 		r.LabelOutput.CliString(),
 		r.LabelTruth.CliString(),
 		u_color.CliRed(r.Loss.String()),

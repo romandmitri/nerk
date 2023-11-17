@@ -17,6 +17,8 @@ type Layer struct {
 
 	Bias  *Node
 	Nodes NodeList
+
+	Activator Activator
 }
 
 type LayerNewInstruction struct {
@@ -41,12 +43,13 @@ func LayerNew(in LayerNewInstruction) *Layer {
 		Label: in.Label,
 
 		LayerPrevious: in.LayerPrevious,
+
+		Activator: in.Activator,
 	}
 	layer.Nodes = NodeListNew(NodeListNewInstruction{
 		LayerPrevious: in.LayerPrevious,
 		Layer:         layer,
 		NodeLabels:    in.NodeLabels,
-		Activator:     in.Activator,
 	})
 	if in.IsBias {
 		layer.Bias = NodeNew(NodeNewInstruction{
@@ -108,7 +111,8 @@ func (l Layer) CliPrintOutput() {
 }
 
 func (l Layer) CompueteValues() {
-	l.Nodes.ComputeValues()
+	l.Nodes.ComputeRaw()
+	l.Activator.ActivateNodes(l.Nodes)
 }
 
 func (l *Layer) LayerNextSet(in *Layer) {

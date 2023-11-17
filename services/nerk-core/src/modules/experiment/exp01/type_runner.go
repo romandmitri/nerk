@@ -32,7 +32,9 @@ func RunnerNew(ctx u_ctx.Interface) *Runner {
 	return &Runner{
 		Ctx: ctx,
 
-		LimitEpoch: 3,
+		//LimitEpoch: 3,
+		LimitEpoch: 40,
+		//LimitEpoch: 100,
 
 		//LimitInstance: u_int.Pointer(10000),
 		LimitInstance: u_int.Pointer(60000),
@@ -121,11 +123,17 @@ func (r *Runner) GenerateNetworkLayers() {
 	r.Network.Layers = network.LayerListNew(network.LayerListNewInstruction{
 		Network:       r.Network,
 		InputFeatures: inputLabels,
-		HiddenNeurons: []int{20},
+		HiddenNeurons: []int{
+			//
+			20,
+			//20,
+		},
 		//HiddenActivator: &network.ActivatorRelu{},
 		HiddenActivator: &network.ActivatorSigmoid{},
+		//HiddenActivator: &network.ActivatorTanh{},
 		OutputLabels:    r.Labels,
 		OutputActivator: &network.ActivatorSigmoid{},
+		//OutputActivator: &network.ActivatorSoftmax{},
 	})
 	u_cli.PrintEndOk()
 	r.Network.Layers.CliPrint()
@@ -143,7 +151,7 @@ func (r *Runner) TrainNetwork() {
 		pEpoch.Increment()
 
 		pInstance := u_progress.ProgressNew(len(r.Network.InstanceListTrain))
-		pInstanceInterval := pInstance.TotalGet() / 100
+		pInstanceInterval := pInstance.TotalGet() / 10
 
 		for _, instance := range r.Network.InstanceListTrain {
 			pInstance.Increment()
@@ -160,7 +168,7 @@ func (r *Runner) TrainNetwork() {
 			u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", pEpoch.CliTo()))
 			u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", pInstance.CliTo()))
 
-			//r.Network.Layers.CliPrint()
+			r.Network.Layers.CliPrint()
 			instance.Result.CliPrint()
 
 			// TODO: reidenzon - Add input parse to pause/execute...

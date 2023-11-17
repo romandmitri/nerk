@@ -13,7 +13,6 @@ type NodeListNewInstruction struct {
 	Layer         *Layer
 
 	NodeLabels LabelList
-	Activator  Activator
 }
 
 func NodeListNew(in NodeListNewInstruction) NodeList {
@@ -25,7 +24,6 @@ func NodeListNew(in NodeListNewInstruction) NodeList {
 			LayerPrevious:   in.LayerPrevious,
 			Layer:           in.Layer,
 			IsEdgesPrevious: true,
-			Activator:       in.Activator,
 		}))
 	}
 	return nodeList
@@ -76,9 +74,9 @@ func (nl NodeList) ComputeDeltas() {
 	}
 }
 
-func (nl NodeList) ComputeValues() {
+func (nl NodeList) ComputeRaw() {
 	for _, node := range nl {
-		node.ComputeValue()
+		node.ComputeRaw()
 	}
 }
 

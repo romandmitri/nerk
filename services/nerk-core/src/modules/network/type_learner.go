@@ -7,6 +7,6 @@ type Learner struct {
 func LearnerNew() *Learner {
 	return &Learner{
 		Rate: 0.01,
-		//Rate: 0.001,
+		//Rate: 0.002,
 	}
 }

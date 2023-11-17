@@ -9,7 +9,8 @@ import (
 type Weight float64
 
 func WeightNew() Weight {
-	return Weight(u_float.RandomMinMax(-.5, +.5))
+	return Weight(u_float.RandomMinMax(-1, +1))
+	//return Weight(u_float.RandomMinMax(-.5, +.5))
 }
 
 func (w Weight) CliColor() (u_color.Color, string) {

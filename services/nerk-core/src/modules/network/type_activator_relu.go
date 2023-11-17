@@ -7,6 +7,7 @@ import (
 // https://www.cs.toronto.edu/~lczhang/360/lec/w02/terms.html#Rectifier-function
 // https://developers.google.com/machine-learning/glossary#ReLU
 
+// Deprecated: TODO: reidenzon - This does NOT work as expected!
 // ActivatorRelu implements Activator interface.
 type ActivatorRelu struct{}
 
@@ -15,6 +16,12 @@ func (a *ActivatorRelu) Activate(in Value) Value {
 		return 0
 	}
 	return in
+}
+
+func (a *ActivatorRelu) ActivateNodes(nl NodeList) {
+	for _, node := range nl {
+		node.ValueNormal = a.Activate(node.ValueRaw)
+	}
 }
 
 func (a *ActivatorRelu) CliString() string {

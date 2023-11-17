@@ -10,7 +10,7 @@ import (
 // LosserL2 implements Losser interface.
 type LosserL2 struct{}
 
-func (l *LosserL2) ComputeLoss(layerOutput, layerTruth *Layer) Value {
+func (l *LosserL2) ComputeLoss(layerOutput, layerTruth *Layer) Loss {
 	outputValues := layerOutput.Values()
 	truthValues := layerTruth.Values()
 	length := len(outputValues)
@@ -24,5 +24,5 @@ func (l *LosserL2) ComputeLoss(layerOutput, layerTruth *Layer) Value {
 		loss += math.Pow(y1-y2, 2)
 	}
 	loss /= float64(length)
-	return ValueNew(loss)
+	return Loss(loss)
 }
