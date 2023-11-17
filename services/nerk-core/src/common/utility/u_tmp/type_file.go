@@ -43,6 +43,10 @@ func FileNewFromData(data *[]byte, mimeType u_mime.MimeType) File {
 	return f
 }
 
+func (f File) Pointer() *File {
+	return &f
+}
+
 func (f File) Remove() {
 	if _, err := os.Stat(f.PathAbsolute); err != nil {
 		return

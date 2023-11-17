@@ -1,0 +1,27 @@
+package network_file
+
+import (
+	"nerk-core/src/common/adapters/u_storage"
+	"nerk-core/src/common/utility/u_ctx"
+	"nerk-core/src/common/utility/u_json"
+	"nerk-core/src/modules/network/network_type"
+)
+
+type ImportInstruction struct {
+	Ctx u_ctx.Interface
+
+	Network      *network_type.Network
+	PathRelative string
+}
+
+type ImportResult struct {
+	Json *Json
+}
+
+func Import(in ImportInstruction) *ImportResult {
+	result := &ImportResult{}
+	u_json.Decode(u_storage.Read(in.PathRelative), &result.Json)
+	in.Network.Name = result.Json.Name
+	in.Network.Layers = result.Json.Layers.Import(in.Network)
+	return result
+}

@@ -7,5 +7,6 @@ import (
 
 func CliDevRun(ctx *u_ctxtype_cli.Context) {
 	r := exp01.RunnerNew(ctx)
-	r.Run()
+	r.RunTrain()
+	//r.RunTest()
 }

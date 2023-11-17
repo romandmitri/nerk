@@ -12,17 +12,21 @@ type GenerateFilenameResult struct {
 	Filename string // ie: "abc.png"
 }
 
-func GenerateFilename(mimeType u_mime.MimeType) GenerateFilenameResult {
-
-	// TODO: reidenzon - Update format to "2006/01/02/15/04/05" as we scale... for easier debugging?!
-	folder := time.Now().Format("2006/01/02")
-	filename := u_guid.New().String()
+func GenerateFilename(mimeType u_mime.MimeType, suffix string) GenerateFilenameResult {
+	folder := GenerateFolder()
+	filename := u_guid.New().String() + suffix
 	extension := mimeType.GetExtension()
-
 	return GenerateFilenameResult{
 		Relative: folder + "/" + filename + "." + extension,
 		Filename: filename + "." + extension,
 	}
+}
+
+func GenerateFolder() string {
+	// TODO: reidenzon - Update format to "2006/01/02/15/04/05" as we scale... for easier debugging?!
+	//folder := time.Now().Format("2006/01/02")
+	folder := time.Now().Format("2006/01")
+	return folder
 }
 
 func GetPathAbsolute(filename string) string {

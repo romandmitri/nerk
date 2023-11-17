@@ -10,6 +10,7 @@ import (
 type WriteInstruction struct {
 	Data     *[]byte
 	MimeType u_mime.MimeType
+	Suffix   string
 }
 
 type WriteResult struct {
@@ -23,7 +24,7 @@ func Write(in WriteInstruction) WriteResult {
 	var err error
 
 	// TODO: reidenzon - Make a volume for this... or use a real bucket!
-	r := GenerateFilename(in.MimeType)
+	r := GenerateFilename(in.MimeType, in.Suffix)
 	absolute := GetPathAbsolute(r.Relative)
 
 	err = os.MkdirAll(filepath.Dir(absolute), os.ModePerm)
@@ -37,4 +38,8 @@ func Write(in WriteInstruction) WriteResult {
 		Relative: r.Relative,
 		Filename: r.Filename,
 	}
+}
+
+func (r WriteResult) Pointer() *WriteResult {
+	return &r
 }

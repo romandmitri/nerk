@@ -1,6 +1,9 @@
 package config
 
-import "time"
+import (
+	"nerk-core/src/common/utility/u_version"
+	"time"
+)
 
 type values struct {
 
@@ -9,7 +12,7 @@ type values struct {
 	AppRoot      string
 	AppTmp       string
 	AppTimeStart time.Time
-	AppVersion   string
+	AppVersion   u_version.Version
 
 	// Authentication.
 	AuthenticationJwtDuration int // minutes

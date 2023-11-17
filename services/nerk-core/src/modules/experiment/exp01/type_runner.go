@@ -6,78 +6,91 @@ import (
 	"io"
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_cli"
+	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_ctx"
 	"nerk-core/src/common/utility/u_error"
-	"nerk-core/src/common/utility/u_int"
 	"nerk-core/src/common/utility/u_progress"
-	"nerk-core/src/modules/network"
+	"nerk-core/src/modules/network/network_file"
+	"nerk-core/src/modules/network/network_type"
 	"os"
 )
 
 type Runner struct {
 	Ctx u_ctx.Interface
 
-	Network *network.Network
+	Network *network_type.Network
 
-	LimitEpoch    int
-	LimitInstance *int
+	LimitEpoch int
 
-	Labels network.LabelList
+	Labels network_type.LabelList
 
 	EncoderFeatures *EncoderFeatures
 	EncoderTruths   *EncoderTruths
+
+	ExportResult *network_file.ExportResult
 }
 
 func RunnerNew(ctx u_ctx.Interface) *Runner {
 	return &Runner{
 		Ctx: ctx,
 
-		//LimitEpoch: 3,
-		LimitEpoch: 40,
-		//LimitEpoch: 100,
+		LimitEpoch: 40, // 3, 40, 100
 
-		//LimitInstance: u_int.Pointer(10000),
-		LimitInstance: u_int.Pointer(60000),
-
-		Labels: network.LabelListNew(10),
+		Labels: network_type.LabelListNew(10),
 
 		EncoderFeatures: &EncoderFeatures{},
 		EncoderTruths:   &EncoderTruths{},
 	}
 }
 
-func (r *Runner) Run() {
+func (r *Runner) RunTrain() {
 	r.GenerateNetwork()
-	r.GenerateNetworkInstances()
+	r.ReadInstancesTrain()
 	r.GenerateNetworkLayers()
-
 	r.TrainNetwork()
+	r.ReadInstancesTest()
+	r.TestNetwork()
+	r.ExportFile()
+}
+
+func (r *Runner) RunTest() {
+	r.GenerateNetwork()
+	r.ReadInstancesTest()
+	r.ImportNetworkFile("2023/11/20231118-0429-5625-7388-c73a429ee3a1-0.948100.json")
 	r.TestNetwork()
 }
 
 func (r *Runner) GenerateNetwork() {
 	u_cli.PrintLn("")
 	u_cli.Print("Network... ")
-	r.Network = network.New()
-	r.Network.Losser = &network.LosserL2{}
-	r.Network.Learner = network.LearnerNew()
+	r.Network = network_type.New(network_type.NewInstruction{
+		Name:    "MNIST",
+		Losser:  &network_type.LosserL2{},
+		Learner: network_type.LearnerNew(),
+	})
 	u_cli.PrintEndOk()
 }
 
-func (r *Runner) GenerateNetworkInstances() {
+func (r *Runner) ReadInstancesTrain() {
 	u_cli.PrintLn("")
-	u_cli.Print("Reading... ")
+	u_cli.Print("Reading, train... ")
 	r.Network.InstanceListTrain = r.ReadDatasetIntoInstanceList(config.V.AppRoot + "/tmp/mnist_train.csv")
-	r.Network.InstanceListTest = r.ReadDatasetIntoInstanceList(config.V.AppRoot + "/tmp/mnist_test.csv")
+	u_cli.PrintLn(fmt.Sprintf("[%s]", r.Network.InstanceListTrain.CliLength()))
 	u_cli.PrintEndOk()
-	u_cli.PrintLn(fmt.Sprintf("  ↳ train[%s]", r.Network.InstanceListTrain.CliLength()))
-	u_cli.PrintLn(fmt.Sprintf("  ↳ test[%s]", r.Network.InstanceListTest.CliLength()))
 }
 
-func (r *Runner) ReadDatasetIntoInstanceList(path string) network.InstanceList {
+func (r *Runner) ReadInstancesTest() {
+	u_cli.PrintLn("")
+	u_cli.Print("Reading, test... ")
+	r.Network.InstanceListTest = r.ReadDatasetIntoInstanceList(config.V.AppRoot + "/tmp/mnist_test.csv")
+	u_cli.PrintLn(fmt.Sprintf("[%s]", r.Network.InstanceListTest.CliLength()))
+	u_cli.PrintEndOk()
+}
+
+func (r *Runner) ReadDatasetIntoInstanceList(path string) network_type.InstanceList {
 	// https://gosamples.dev/read-csv/
 
-	instanceList := network.InstanceList{}
+	instanceList := network_type.InstanceList{}
 
 	var err error
 
@@ -95,15 +108,12 @@ func (r *Runner) ReadDatasetIntoInstanceList(path string) network.InstanceList {
 			break
 		}
 		u_error.Handle(err)
-		label := network.Label(row[0])
-		instanceList.Append(network.InstanceNew(network.InstanceNewInstruction{
+		label := network_type.Label(row[0])
+		instanceList.Append(network_type.InstanceNew(network_type.InstanceNewInstruction{
 			Label:    label,
 			Features: r.EncoderFeatures.Encode(row[1:]),
 			Truths:   r.EncoderTruths.Encode(r.Labels, label),
 		}))
-		if r.LimitInstance != nil && len(instanceList) >= *r.LimitInstance {
-			break
-		}
 	}
 
 	return instanceList
@@ -111,30 +121,40 @@ func (r *Runner) ReadDatasetIntoInstanceList(path string) network.InstanceList {
 
 func (r *Runner) GenerateNetworkLayers() {
 	u_cli.PrintLn("")
-	u_cli.Print("Layers... ")
+	u_cli.Print("Layers, generate... ")
 
-	inputLabels := make(network.LabelList, 0, 28*28)
+	inputLabels := network_type.LabelList{}
 	for x := 1; x <= 28; x++ {
 		for y := 1; y <= 28; y++ {
-			inputLabels.Append(network.Label(fmt.Sprintf("%dx%d", x, y)))
+			inputLabels.Append(network_type.Label(fmt.Sprintf("%dx%d", x, y)))
 		}
 	}
 
-	r.Network.Layers = network.LayerListNew(network.LayerListNewInstruction{
+	r.Network.Layers = network_type.LayerListNew(network_type.LayerListNewInstruction{
 		Network:       r.Network,
 		InputFeatures: inputLabels,
-		HiddenNeurons: []int{
-			//
-			20,
-			//20,
-		},
-		//HiddenActivator: &network.ActivatorRelu{},
-		HiddenActivator: &network.ActivatorSigmoid{},
-		//HiddenActivator: &network.ActivatorTanh{},
-		OutputLabels:    r.Labels,
-		OutputActivator: &network.ActivatorSigmoid{},
-		//OutputActivator: &network.ActivatorSoftmax{},
+		HiddenNeurons: []int{20},
+		//HiddenActivator: &network_type.ActivatorRelu{},
+		HiddenActivator: &network_type.ActivatorSigmoid{},
+		//HiddenActivator: &network_type.ActivatorTanh{},
+		OutputLabels: r.Labels,
+		//OutputActivator: &network_type.ActivatorSigmoid{},
+		OutputActivator: &network_type.ActivatorSoftmax{},
 	})
+	u_cli.PrintEndOk()
+	r.Network.Layers.CliPrint()
+}
+
+func (r *Runner) ImportNetworkFile(path string) {
+	u_cli.PrintLn("")
+	u_cli.Print("Layers, import...")
+
+	network_file.Import(network_file.ImportInstruction{
+		Ctx:          r.Ctx,
+		Network:      r.Network,
+		PathRelative: path,
+	})
+
 	u_cli.PrintEndOk()
 	r.Network.Layers.CliPrint()
 }
@@ -143,6 +163,7 @@ func (r *Runner) TrainNetwork() {
 	u_cli.PrintLn("")
 	u_cli.PrintLn("Train... ")
 
+	network := r.Network
 	pEpoch := u_progress.ProgressNew(r.LimitEpoch)
 
 	for {
@@ -150,14 +171,14 @@ func (r *Runner) TrainNetwork() {
 		// https://youtu.be/9RN2Wr8xvro?si=bs9EgU3-Eqb42Hr_&t=430
 		pEpoch.Increment()
 
-		pInstance := u_progress.ProgressNew(len(r.Network.InstanceListTrain))
+		pInstance := u_progress.ProgressNew(len(network.InstanceListTrain))
 		pInstanceInterval := pInstance.TotalGet() / 10
 
-		for _, instance := range r.Network.InstanceListTrain {
+		for _, instance := range network.InstanceListTrain {
 			pInstance.Increment()
 
-			r.Network.ApplyInstance(instance)
-			r.Network.BackPropagate()
+			network.ApplyInstance(instance)
+			network.BackPropagate()
 
 			if !pInstance.IsInterval(pInstanceInterval) {
 				continue
@@ -167,6 +188,7 @@ func (r *Runner) TrainNetwork() {
 			u_cli.PrintLn(fmt.Sprintf("Training... "))
 			u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", pEpoch.CliTo()))
 			u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", pInstance.CliTo()))
+			network.Learner.CliPrint()
 
 			r.Network.Layers.CliPrint()
 			instance.Result.CliPrint()
@@ -175,6 +197,8 @@ func (r *Runner) TrainNetwork() {
 			//time.Sleep(time.Millisecond * 100)
 			//bufio.NewReader(os.Stdin).ReadBytes('\n')
 		}
+
+		network.Learner.AfterEpoch()
 
 		if pEpoch.PartialGet() == r.LimitEpoch {
 			break
@@ -189,16 +213,16 @@ func (r *Runner) TestNetwork() {
 	pInstance := u_progress.ProgressNew(len(r.Network.InstanceListTest))
 	pInstanceInterval := pInstance.TotalGet() / 10
 
-	networkResult := network.NetworkResultNew()
+	r.Network.Result = network_type.NetworkResultNew()
 
 	for _, instance := range r.Network.InstanceListTest {
 		pInstance.Increment()
 
 		r.Network.ApplyInstance(instance)
 
-		networkResult.Success.TotalIncrement()
+		r.Network.Result.Success.TotalIncrement()
 		if instance.Result.IsCorrect {
-			networkResult.Success.Increment()
+			r.Network.Result.Success.Increment()
 		}
 
 		if !pInstance.IsInterval(pInstanceInterval) {
@@ -217,5 +241,17 @@ func (r *Runner) TestNetwork() {
 
 	u_cli.PrintLn("")
 	u_cli.PrintLn(fmt.Sprintf("Testing... "))
-	networkResult.CliPrint()
+	r.Network.Result.CliPrint()
+}
+
+func (r *Runner) ExportFile() {
+	u_cli.PrintLn("")
+	u_cli.Print("Exporting... ")
+	r.ExportResult = network_file.Export(network_file.ExportInstruction{
+		Network: r.Network,
+	})
+	u_cli.PrintEndOk()
+	u_cli.PrintLn(fmt.Sprintf("↳ File... path[%s]",
+		u_color.CliGreen(r.ExportResult.File.Absolute),
+	))
 }

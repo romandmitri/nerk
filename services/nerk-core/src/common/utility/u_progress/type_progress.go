@@ -24,7 +24,7 @@ func ProgressNew(total int) *Progress {
 func (p *Progress) CliTo() string {
 	//p.m.Lock()
 	//defer p.m.Unlock()
-	return fmt.Sprintf("[%s/%d] %s", u_color.CliCyan(fmt.Sprint(p.partial)), p.total, p.PercentageGet())
+	return fmt.Sprintf("[%s/%d] %s", u_color.CliCyan(fmt.Sprint(p.partial)), p.total, p.PercentageString())
 }
 
 func (p *Progress) CliToAtInterval(in int) {
@@ -57,14 +57,17 @@ func (p *Progress) PartialGet() int {
 	return p.partial
 }
 
-func (p *Progress) PercentageGet() string {
+func (p *Progress) Percentage() float64 {
+	if p.total == 0 {
+		return 0
+	}
+	return float64(p.partial) / float64(p.total)
+}
+
+func (p *Progress) PercentageString() string {
 	//p.m.Lock()
 	//defer p.m.Unlock()
-	var percentage float64
-	if p.total != 0 {
-		percentage = float64(p.partial) / float64(p.total)
-	}
-	return fmt.Sprintf("%.2f%%", percentage*100)
+	return fmt.Sprintf("%.2f%%", p.Percentage()*100)
 }
 
 func (p *Progress) TotalGet() int {
