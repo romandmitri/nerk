@@ -50,10 +50,11 @@ func LayerNew(in LayerNewInstruction) *Layer {
 	})
 	if in.IsBias {
 		layer.Bias = NodeNew(NodeNewInstruction{
-			Label:         "bias",
-			LayerPrevious: in.LayerPrevious,
-			Layer:         layer,
-			Value:         1,
+			Label:           "bias",
+			LayerPrevious:   in.LayerPrevious,
+			Layer:           layer,
+			IsEdgesPrevious: false,
+			Value:           1,
 		})
 	}
 	if in.LayerPrevious != nil {
@@ -69,18 +70,18 @@ func (l *Layer) ApplyValues(valueList ValueList) {
 func (l *Layer) BackPropagate() {
 	l.Nodes.ComputeDeltas()
 	l.Nodes.ComputeWeights()
-	if l.LayerPrevious != nil {
+	if l.LayerPrevious != nil && l.LayerPrevious.Type != LayerTypeInput {
 		l.LayerPrevious.BackPropagate()
 	}
 }
 
 func (l Layer) CliPrintInput() {
-	u_cli.PrintLn(fmt.Sprintf("  ↳ Layer t[%s] label[%s] b[%s] nl[%s]",
+	u_cli.PrintLn(fmt.Sprintf("  ↳ Layer t[%s] label[%s] nl[%s]",
 		l.Type.CliString(),
 		l.Label.CliString(),
-		l.Bias.Value.CliString(),
-		u_cli.PrintPadLeft(4, l.Nodes.CliLength()),
+		l.Nodes.CliLength(),
 	))
+	l.Bias.CliPrintBias()
 	l.Nodes.CliPrintInput()
 }
 
@@ -90,11 +91,9 @@ func (l Layer) CliPrintHidden() {
 		l.Type.CliString(),
 		l.Label.CliString(),
 	))
-	if l.Bias != nil {
-		u_cli.PrintOut(fmt.Sprintf(" b[%s]", l.Bias.Value.CliString()))
-	}
-	u_cli.PrintOut(fmt.Sprintf(" nl[%s]", u_cli.PrintPadLeft(4, l.Nodes.CliLength())))
+	u_cli.PrintOut(fmt.Sprintf(" nl[%s]", l.Nodes.CliLength()))
 	u_cli.PrintEnd("")
+	l.Bias.CliPrintBias()
 	l.Nodes.CliPrintHidden()
 }
 

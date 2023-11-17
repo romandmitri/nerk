@@ -18,11 +18,12 @@ func (a *ActivatorSigmoid) Activate(in Value) Value {
 }
 
 func (a *ActivatorSigmoid) CliString() string {
-	return u_color.CliGreen("sigmoid")
+	return u_color.CliCyan("sig")
 }
 
 func (a *ActivatorSigmoid) Deactivate(in Value) Value {
 	// https://towardsdatascience.com/derivative-of-the-sigmoid-function-536880cf918e
-	s := a.Activate(in)
-	return s * (1 - s)
+	//s := a.Activate(in)
+	//return s * (1 - s)
+	return in * (1 - in)
 }

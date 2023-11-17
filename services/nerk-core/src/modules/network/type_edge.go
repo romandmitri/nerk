@@ -24,15 +24,12 @@ func EdgeNew(in EdgeNewInstruction) *Edge {
 	return edge
 }
 
-func (e Edge) ComputeValue() Value {
-	// TODO: reidenzon - ApplyValues activation function!
-	return Value(e.Weight) * e.NodePrevious.Value
+func (e Edge) ComputeValueRaw() Value {
+	return Value(e.Weight) * e.NodePrevious.ValueNormal
 }
 
 func (e *Edge) ComputeWeight() {
 	// https://www.youtube.com/watch?v=9RN2Wr8xvro&t=430s
-	n := e.NodeNext
-	learnRate := n.Layer.Network.Learner.Rate
-	e.Weight += Weight(-learnRate * n.Activator.Deactivate(n.Delta))
-	//e.Weight += Weight(-learnRate * delta)
+	learnRate := e.NodeNext.Layer.Network.Learner.Rate
+	e.Weight += Weight(-learnRate * e.NodeNext.DeltaNormal * e.NodePrevious.ValueNormal)
 }

@@ -52,10 +52,10 @@ func (el *EdgeList) Append(in *Edge) {
 	*el = append(*el, in)
 }
 
-func (el EdgeList) ComputeValue() Value {
+func (el EdgeList) ComputeValueRaw() Value {
 	value := ValueNew(0)
 	for _, edge := range el {
-		value += edge.ComputeValue()
+		value += edge.ComputeValueRaw()
 	}
 	return value
 }

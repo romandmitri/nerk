@@ -29,6 +29,5 @@ func (n *Network) ComputeResult() {
 }
 
 func (n *Network) BackPropagate() {
-	layerOutput := n.Layers.GetLayer(LayerTypeOutput)
-	layerOutput.BackPropagate()
+	n.Layers.GetLayer(LayerTypeOutput).BackPropagate()
 }

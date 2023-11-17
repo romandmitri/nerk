@@ -18,7 +18,7 @@ func (a *ActivatorRelu) Activate(in Value) Value {
 }
 
 func (a *ActivatorRelu) CliString() string {
-	return u_color.CliYellow("relu")
+	return u_color.CliCyan("relu")
 }
 
 func (a *ActivatorRelu) Deactivate(in Value) Value {

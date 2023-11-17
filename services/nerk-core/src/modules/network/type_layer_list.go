@@ -46,8 +46,8 @@ func LayerListNew(in LayerListNewInstruction) LayerList {
 			Network:       in.Network,
 			Type:          LayerTypeHidden,
 			Label:         Label(fmt.Sprintf("hidden-%02d", i+1)),
-			IsBias:        true,
 			LayerPrevious: layerList.Last(),
+			IsBias:        true,
 			NodeLabels:    LabelListNew(n),
 			Activator:     in.HiddenActivator,
 		}))
@@ -59,6 +59,7 @@ func LayerListNew(in LayerListNewInstruction) LayerList {
 		Type:          LayerTypeOutput,
 		Label:         "output",
 		LayerPrevious: layerList.Last(),
+		IsBias:        false,
 		NodeLabels:    in.OutputLabels,
 		Activator:     in.OutputActivator,
 	}))
@@ -69,6 +70,7 @@ func LayerListNew(in LayerListNewInstruction) LayerList {
 		Type:          LayerTypeTruth,
 		Label:         "truth",
 		LayerPrevious: layerList.Last(),
+		IsBias:        false,
 		NodeLabels:    in.OutputLabels,
 		Activator:     &ActivatorOne{},
 	}))

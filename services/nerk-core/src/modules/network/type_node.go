@@ -20,8 +20,10 @@ type Node struct {
 
 	Activator Activator
 
-	Value Value
-	Delta Value
+	ValueRaw    Value
+	ValueNormal Value
+
+	DeltaNormal Value
 }
 
 type NodeNewInstruction struct {
@@ -31,6 +33,8 @@ type NodeNewInstruction struct {
 
 	LayerPrevious *Layer
 	Layer         *Layer
+
+	IsEdgesPrevious bool
 
 	Activator Activator
 	Value     Value
@@ -45,36 +49,52 @@ func NodeNew(in NodeNewInstruction) *Node {
 		LayerPrevious: in.LayerPrevious,
 		Layer:         in.Layer,
 
-		EdgesNext: EdgeList{},
+		EdgesPrevious: EdgeList{},
+		EdgesNext:     EdgeList{},
 
 		Activator: in.Activator,
-		Value:     in.Value,
+
+		ValueRaw:    in.Value,
+		ValueNormal: in.Value,
 	}
-	node.EdgesPrevious = EdgeListNew(EdgeListNewInstruction{
-		LayerPrevious: in.LayerPrevious,
-		NodeNext:      node,
-	})
+	if in.IsEdgesPrevious {
+		node.EdgesPrevious = EdgeListNew(EdgeListNewInstruction{
+			LayerPrevious: in.LayerPrevious,
+			NodeNext:      node,
+		})
+	}
 	return node
 }
 
 func (n Node) CliPrintInput() {
 	//u_cli.PrintOut(fmt.Sprintf("%s ", n.Value.CliString()))
-	u_cli.PrintOut(n.Value.CliPixel())
+	u_cli.PrintOut(n.ValueNormal.CliPixel())
+}
+
+func (n Node) CliPrintBias() {
+	u_cli.PrintLn(fmt.Sprintf("      ↳ Bias... ep[%s] en[%s] vn[%s] d[%s]",
+		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesPrevious))),
+		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesNext))),
+		n.ValueRaw.CliString(),
+		n.DeltaNormal.CliString(),
+	))
 }
 
 func (n Node) CliPrintHidden() {
-	u_cli.Print(fmt.Sprintf("      ↳ Node... i[%s] label[%s] act[%s] v[%s] d[%s]",
-		u_cli.PrintPadLeft(4, u_color.CliYellow(fmt.Sprintf("%d", n.Index))),
-		u_cli.PrintPadRight(4, n.Label.CliString()),
-		n.Activator.CliString(), // u_cli.PrintPadRight(8, n.Activator.CliString()),
-		u_cli.PrintPadLeft(5, n.Value.CliString()),
-		u_cli.PrintPadLeft(5, n.Delta.CliString()),
+	u_cli.Print(fmt.Sprintf("      ↳ Node... i[%s] ep[%s] en[%s] a[%s] vr[%s] vn[%s] d[%s]",
+		u_cli.PrintPadLeft(2, u_color.CliYellow(fmt.Sprintf("%d", n.Index))),
+		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesPrevious))),
+		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesNext))),
+		n.Activator.CliString(),
+		u_cli.PrintPadLeft(8, n.ValueRaw.CliString()),
+		u_cli.PrintPadLeft(5, n.ValueNormal.CliString()),
+		u_cli.PrintPadLeft(5, n.DeltaNormal.CliString()),
 	))
 	length := len(n.EdgesPrevious)
 	if length > 0 {
 		count := 0
-		limit := 128
-		u_cli.PrintOut(" = [ ")
+		limit := 96
+		u_cli.PrintOut(" <= [ ")
 		for i, edge := range n.EdgesPrevious {
 			if length >= limit {
 				if i <= 400 {
@@ -96,14 +116,17 @@ func (n Node) CliPrintHidden() {
 }
 
 func (n Node) CliPrintOutput() {
-	nodeTruth := n.LayerNext.Nodes[n.Index]
-	u_cli.Print(fmt.Sprintf("      ↳ Node... index[%s] label[%s] activator[%s] value[%s] - truth[%s] = delta[%s]",
-		u_cli.PrintPadLeft(4, u_color.CliYellow(fmt.Sprintf("%d", n.Index))),
-		u_cli.PrintPadRight(4, n.Label.CliString()),
-		n.Activator.CliString(), // u_cli.PrintPadRight(8, n.Activator.CliString()),
-		u_cli.PrintPadLeft(5, n.Value.CliString()),
-		u_cli.PrintPadLeft(5, nodeTruth.Value.CliString()),
-		u_cli.PrintPadLeft(5, n.Delta.CliString()),
+	nTruth := n.LayerNext.Nodes[n.Index]
+	u_cli.Print(fmt.Sprintf("      ↳ Node... index[%s] label[%s] ep[%s] en[%s] a[%s] vr[%s] vn[%s] - tr[%s] = d[%s]",
+		u_cli.PrintPadLeft(2, u_color.CliYellow(fmt.Sprintf("%d", n.Index))),
+		u_cli.PrintPadRight(2, n.Label.CliString()),
+		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesPrevious))),
+		u_color.CliYellow(fmt.Sprintf("%d", len(n.EdgesNext))),
+		n.Activator.CliString(),
+		u_cli.PrintPadLeft(5, n.ValueRaw.CliString()),
+		u_cli.PrintPadLeft(5, n.ValueNormal.CliString()),
+		u_cli.PrintPadLeft(5, nTruth.ValueNormal.CliString()),
+		u_cli.PrintPadLeft(5, n.DeltaNormal.CliString()),
 	))
 	u_cli.PrintOut(" <= [ ")
 	for _, edge := range n.EdgesPrevious {
@@ -113,26 +136,31 @@ func (n Node) CliPrintOutput() {
 }
 
 func (n Node) CliPrintTruth() {
-	u_cli.PrintLn(fmt.Sprintf("      ↳ Node... i[%s] label[%s] v[%s]",
+	u_cli.PrintLn(fmt.Sprintf("      ↳ Node... i[%s] label[%s] vr[%s]",
 		u_cli.PrintPadLeft(4, u_color.CliYellow(fmt.Sprintf("%d", n.Index))),
 		u_cli.PrintPadRight(4, n.Label.CliString()),
-		u_cli.PrintPadLeft(5, n.Value.CliString()),
+		u_cli.PrintPadLeft(5, n.ValueNormal.CliString()),
 	))
 }
 
 func (n *Node) ComputeDelta() {
-	value := Value(0)
-	for _, edgeNext := range n.EdgesNext {
-		value += edgeNext.NodeNext.Value
-		//value += n.Value * Value(edgeNext.Weight) * n.Activator.Deactivate(edgeNext.NodeNext.Value)
+	if n.Layer.Type == LayerTypeOutput {
+		nTruth := n.EdgesNext[0].NodeNext
+		n.DeltaNormal = n.ValueNormal - nTruth.ValueNormal
+		return
 	}
-	n.Delta = n.Value - value
+	n.DeltaNormal = 0
+	for _, e := range n.EdgesNext {
+		n1 := e.NodePrevious
+		n2 := e.NodeNext
+		n.DeltaNormal += Value(e.Weight) * n2.DeltaNormal * n2.Activator.Deactivate(n1.ValueNormal)
+	}
 }
 
 func (n *Node) ComputeValue() {
 	// https://developers.google.com/machine-learning/glossary#weighted_sum
-	value := n.EdgesPrevious.ComputeValue()
-	n.Value = n.Activator.Activate(value)
+	n.ValueRaw = n.EdgesPrevious.ComputeValueRaw()
+	n.ValueNormal = n.Activator.Activate(n.ValueRaw)
 }
 
 func (n *Node) ComputeWeights() {

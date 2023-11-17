@@ -118,10 +118,11 @@ func (r *Runner) GenerateNetworkLayers() {
 	}
 
 	r.Network.Layers = network.LayerListNew(network.LayerListNewInstruction{
-		Network:         r.Network,
-		InputFeatures:   inputLabels,
-		HiddenNeurons:   []int{20},
-		HiddenActivator: &network.ActivatorRelu{},
+		Network:       r.Network,
+		InputFeatures: inputLabels,
+		HiddenNeurons: []int{20},
+		//HiddenActivator: &network.ActivatorRelu{},
+		HiddenActivator: &network.ActivatorSigmoid{},
 		OutputLabels:    r.Labels,
 		OutputActivator: &network.ActivatorSigmoid{},
 	})
@@ -157,8 +158,8 @@ func (r *Runner) TrainNetwork() {
 		r.Network.Layers.CliPrint()
 		r.Network.Result.CliPrint()
 
+		// TODO: reidenzon - Add input parse to pause/execute...
 		time.Sleep(time.Millisecond * 100)
-		//time.Sleep(time.Millisecond * 200)
 		//bufio.NewReader(os.Stdin).ReadBytes('\n')
 	}
 }
