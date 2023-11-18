@@ -28,6 +28,11 @@ func ParsePointer(in *bool, def bool) bool {
 	return *in
 }
 
+func ParseString(in string) bool {
+	value, _ := strconv.ParseBool(in)
+	return value
+}
+
 func Pointer(in bool) *bool {
 	return &in
 }
@@ -35,11 +40,6 @@ func Pointer(in bool) *bool {
 func String(in *bool) string {
 	_, s := CliColor(in)
 	return s
-}
-
-func StringFrom(in string) bool {
-	value, _ := strconv.ParseBool(in)
-	return value
 }
 
 func Random() bool {

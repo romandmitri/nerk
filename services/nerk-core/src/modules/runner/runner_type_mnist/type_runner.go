@@ -1,4 +1,4 @@
-package exp01
+package runner_type_mnist
 
 import (
 	"encoding/csv"
@@ -12,8 +12,11 @@ import (
 	"nerk-core/src/common/utility/u_progress"
 	"nerk-core/src/modules/network/network_file"
 	"nerk-core/src/modules/network/network_type"
+	"nerk-core/src/modules/runner/runner_type"
 	"os"
 )
+
+const Type runner_type.RunnerType = "mnist"
 
 type Runner struct {
 	Ctx u_ctx.Interface
@@ -30,16 +33,27 @@ type Runner struct {
 	ExportResult *network_file.ExportResult
 }
 
-func RunnerNew(ctx u_ctx.Interface) *Runner {
-	return &Runner{
-		Ctx: ctx,
+func Register() {
+	runner_type.RunnerRegister(runner_type.RunnerTypeInfo{
+		Type:    Type,
+		Color:   u_color.ColorMagenta,
+		Execute: Execute,
+	})
+}
 
-		LimitEpoch: 40, // 3, 40, 100
-
-		Labels: network_type.LabelListNew(10),
-
+func Execute(in runner_type.RunnerInstruction) {
+	runner := &Runner{
+		Ctx:             in.Ctx,
+		LimitEpoch:      40,
+		Labels:          network_type.LabelListNew(10),
 		EncoderFeatures: &EncoderFeatures{},
 		EncoderTruths:   &EncoderTruths{},
+	}
+	if in.IsTrain {
+		runner.RunTrain()
+	}
+	if in.IsTest {
+		runner.RunTest()
 	}
 }
 

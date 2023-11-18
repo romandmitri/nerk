@@ -1,4 +1,4 @@
-package exp01
+package runner_type_mnist
 
 import (
 	"nerk-core/src/modules/network/network_type"

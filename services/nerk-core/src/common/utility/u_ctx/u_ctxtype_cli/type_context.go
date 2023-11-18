@@ -1,6 +1,7 @@
 package u_ctxtype_cli
 
 import (
+	"nerk-core/src/common/utility/u_bool"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_ctx/u_ctxtype"
 	"nerk-core/src/common/utility/u_ctx/u_ctxtype_boot"
@@ -64,6 +65,14 @@ func (ctx *Context) EntryGet() u_ctxtype.Entry {
 func (ctx *Context) Fail(m string) {
 	u_cli.PrintEndFail()
 	u_error.Throw(m)
+}
+
+func (ctx *Context) GetArgKeyBool(key string) bool {
+	v := u_os.GetArgKeyFromList(ctx.Args, key)
+	if v == nil {
+		return false
+	}
+	return u_bool.ParseString(*v)
 }
 
 func (ctx *Context) GetArgKeyString(key string) *string {
