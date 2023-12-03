@@ -6,21 +6,19 @@ import (
 )
 
 type Learner struct {
-	Rate Value
-
-	// RateEpoch to adjust Rate after each epoch.
-	RateEpoch Value
+	Rate     Value
+	Decrease Value
 }
 
-func LearnerNew() *Learner {
+func LearnerNew(rate Value, decrease Value) *Learner {
 	return &Learner{
-		Rate:      0.01,
-		RateEpoch: .98,
+		Rate:     rate,
+		Decrease: decrease,
 	}
 }
 
 func (l *Learner) AfterEpoch() {
-	l.Rate *= l.RateEpoch
+	l.Rate *= l.Decrease
 }
 
 func (l *Learner) CliPrint() {

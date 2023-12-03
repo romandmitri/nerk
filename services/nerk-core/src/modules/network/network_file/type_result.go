@@ -8,6 +8,6 @@ type Result struct {
 
 func ResultFromNetwork(in *network_type.Network) Result {
 	return Result{
-		Success: in.Result.Success.Percentage(),
+		Success: in.ResultTrain.Success.Percentage(),
 	}
 }

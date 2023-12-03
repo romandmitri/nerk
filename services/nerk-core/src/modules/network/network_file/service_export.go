@@ -28,7 +28,7 @@ func Export(in ExportInstruction) *ExportResult {
 	result.File = u_storage.Write(u_storage.WriteInstruction{
 		Data:     result.Json.Encode(),
 		MimeType: u_mime.MimeTypeApplicationJson,
-		Suffix:   fmt.Sprintf("-%f", in.Network.Result.Success.Percentage()),
+		Suffix:   fmt.Sprintf("-%f", in.Network.ResultTrain.Success.Percentage()),
 	}).Pointer()
 	return result
 }

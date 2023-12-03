@@ -24,7 +24,11 @@ func ProgressNew(total int) *Progress {
 func (p *Progress) CliTo() string {
 	//p.m.Lock()
 	//defer p.m.Unlock()
-	return fmt.Sprintf("[%s/%d] %s", u_color.CliCyan(fmt.Sprint(p.partial)), p.total, p.PercentageString())
+	return fmt.Sprintf("[%s/%d] %s",
+		u_color.CliCyan(fmt.Sprint(p.partial)),
+		p.total,
+		p.PercentageString(),
+	)
 }
 
 func (p *Progress) CliToAtInterval(in int) {
@@ -64,10 +68,22 @@ func (p *Progress) Percentage() float64 {
 	return float64(p.partial) / float64(p.total)
 }
 
+func (p *Progress) PercentageColor() u_color.Color {
+	per := p.Percentage()
+	if per < .1 {
+		return u_color.ColorRed
+	} else if per < .8 {
+		return u_color.ColorYellow
+	} else if per < .95 {
+		return u_color.ColorGreen
+	}
+	return u_color.ColorGreenLight
+}
+
 func (p *Progress) PercentageString() string {
 	//p.m.Lock()
 	//defer p.m.Unlock()
-	return fmt.Sprintf("%.2f%%", p.Percentage()*100)
+	return u_color.CliColor(p.PercentageColor(), fmt.Sprintf("%.2f%%", p.Percentage()*100))
 }
 
 func (p *Progress) TotalGet() int {

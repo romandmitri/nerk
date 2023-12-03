@@ -27,6 +27,9 @@ type Runner struct {
 
 	Labels network_type.LabelList
 
+	Learner *network_type.Learner
+	Losser  network_type.Losser
+
 	EncoderFeatures *EncoderFeatures
 	EncoderTruths   *EncoderTruths
 
@@ -46,6 +49,8 @@ func Execute(in runner_type.RunnerInstruction) {
 		Ctx:             in.Ctx,
 		LimitEpoch:      40,
 		Labels:          network_type.LabelListNew(10),
+		Learner:         network_type.LearnerNew(0.01, .98),
+		Losser:          &network_type.LosserL2{},
 		EncoderFeatures: &EncoderFeatures{},
 		EncoderTruths:   &EncoderTruths{},
 	}
@@ -59,10 +64,10 @@ func Execute(in runner_type.RunnerInstruction) {
 
 func (r *Runner) RunTrain() {
 	r.GenerateNetwork()
-	r.ReadInstancesTrain()
 	r.GenerateNetworkLayers()
-	r.TrainNetwork()
+	r.ReadInstancesTrain()
 	r.ReadInstancesTest()
+	r.TrainNetwork()
 	r.TestNetwork()
 	r.ExportFile()
 }
@@ -70,7 +75,7 @@ func (r *Runner) RunTrain() {
 func (r *Runner) RunTest() {
 	r.GenerateNetwork()
 	r.ReadInstancesTest()
-	r.ImportNetworkFile("2023/11/20231118-0429-5625-7388-c73a429ee3a1-0.948100.json")
+	r.ImportNetworkFile("2023/12/20231203-1605-5036-0832-c73a42234de1-0.972483.json")
 	r.TestNetwork()
 }
 
@@ -79,8 +84,8 @@ func (r *Runner) GenerateNetwork() {
 	u_cli.Print("Network... ")
 	r.Network = network_type.New(network_type.NewInstruction{
 		Name:    "MNIST",
-		Losser:  &network_type.LosserL2{},
-		Learner: network_type.LearnerNew(),
+		Losser:  r.Losser,
+		Learner: r.Learner,
 	})
 	u_cli.PrintEndOk()
 }
@@ -89,7 +94,7 @@ func (r *Runner) ReadInstancesTrain() {
 	u_cli.PrintLn("")
 	u_cli.Print("Reading, train... ")
 	r.Network.InstanceListTrain = r.ReadDatasetIntoInstanceList(config.V.AppRoot + "/tmp/mnist_train.csv")
-	u_cli.PrintLn(fmt.Sprintf("[%s]", r.Network.InstanceListTrain.CliLength()))
+	u_cli.PrintOut(fmt.Sprintf("[%s]", r.Network.InstanceListTrain.CliLength()))
 	u_cli.PrintEndOk()
 }
 
@@ -97,7 +102,7 @@ func (r *Runner) ReadInstancesTest() {
 	u_cli.PrintLn("")
 	u_cli.Print("Reading, test... ")
 	r.Network.InstanceListTest = r.ReadDatasetIntoInstanceList(config.V.AppRoot + "/tmp/mnist_test.csv")
-	u_cli.PrintLn(fmt.Sprintf("[%s]", r.Network.InstanceListTest.CliLength()))
+	u_cli.PrintOut(fmt.Sprintf("[%s]", r.Network.InstanceListTest.CliLength()))
 	u_cli.PrintEndOk()
 }
 
@@ -188,10 +193,14 @@ func (r *Runner) TrainNetwork() {
 		pInstance := u_progress.ProgressNew(len(network.InstanceListTrain))
 		pInstanceInterval := pInstance.TotalGet() / 10
 
+		r.Network.ResultTrain = network_type.NetworkResultNew("train")
+		r.Network.ResultTest = network_type.NetworkResultNew("test")
+
 		for _, instance := range network.InstanceListTrain {
 			pInstance.Increment()
 
 			network.ApplyInstance(instance)
+			network.ApplyInstanceResultTrain(instance)
 			network.BackPropagate()
 
 			if !pInstance.IsInterval(pInstanceInterval) {
@@ -206,6 +215,7 @@ func (r *Runner) TrainNetwork() {
 
 			r.Network.Layers.CliPrint()
 			instance.Result.CliPrint()
+			r.Network.ResultTrain.CliPrint()
 
 			// TODO: reidenzon - Add input parse to pause/execute...
 			//time.Sleep(time.Millisecond * 100)
@@ -213,6 +223,16 @@ func (r *Runner) TrainNetwork() {
 		}
 
 		network.Learner.AfterEpoch()
+
+		for _, instance := range r.Network.InstanceListTest {
+			r.Network.ApplyInstance(instance)
+			r.Network.ApplyInstanceResultTest(instance)
+		}
+
+		u_cli.PrintLn("")
+		u_cli.PrintLn(fmt.Sprintf("Epoch... %s", pEpoch.CliTo()))
+		r.Network.ResultTrain.CliPrint()
+		r.Network.ResultTest.CliPrint()
 
 		if pEpoch.PartialGet() == r.LimitEpoch {
 			break
@@ -227,17 +247,13 @@ func (r *Runner) TestNetwork() {
 	pInstance := u_progress.ProgressNew(len(r.Network.InstanceListTest))
 	pInstanceInterval := pInstance.TotalGet() / 10
 
-	r.Network.Result = network_type.NetworkResultNew()
+	r.Network.ResultTest = network_type.NetworkResultNew("test")
 
 	for _, instance := range r.Network.InstanceListTest {
 		pInstance.Increment()
 
 		r.Network.ApplyInstance(instance)
-
-		r.Network.Result.Success.TotalIncrement()
-		if instance.Result.IsCorrect {
-			r.Network.Result.Success.Increment()
-		}
+		r.Network.ApplyInstanceResultTest(instance)
 
 		if !pInstance.IsInterval(pInstanceInterval) {
 			continue
@@ -255,7 +271,7 @@ func (r *Runner) TestNetwork() {
 
 	u_cli.PrintLn("")
 	u_cli.PrintLn(fmt.Sprintf("Testing... "))
-	r.Network.Result.CliPrint()
+	r.Network.ResultTest.CliPrint()
 }
 
 func (r *Runner) ExportFile() {

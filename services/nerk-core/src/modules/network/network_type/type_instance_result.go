@@ -16,21 +16,17 @@ type InstanceResult struct {
 	Loss Loss
 }
 
-type InstanceResultNewInstruction struct {
-	Network *Network
-}
-
-func InstanceResultNew(in InstanceResultNewInstruction) *InstanceResult {
+func InstanceResultNew(network *Network) *InstanceResult {
 	result := &InstanceResult{}
 
-	layerOutput := in.Network.Layers.GetLayer(LayerTypeOutput)
-	layerTruth := in.Network.Layers.GetLayer(LayerTypeTruth)
+	layerOutput := network.Layers.GetLayer(LayerTypeOutput)
+	layerTruth := network.Layers.GetLayer(LayerTypeTruth)
 
 	result.LabelOutput = layerOutput.Nodes.NodeWithMaxValue().Label
 	result.LabelTruth = layerTruth.Nodes.NodeWithMaxValue().Label
 
 	result.IsCorrect = result.LabelOutput == result.LabelTruth
-	result.Loss = in.Network.Losser.ComputeLoss(layerOutput, layerTruth)
+	result.Loss = network.Losser.ComputeLoss(layerOutput, layerTruth)
 
 	return result
 }

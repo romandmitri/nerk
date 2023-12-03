@@ -11,7 +11,8 @@ type Network struct {
 	Losser  Losser
 	Learner *Learner
 
-	Result *NetworkResult
+	ResultTrain *NetworkResult
+	ResultTest  *NetworkResult
 }
 
 type NewInstruction struct {
@@ -28,12 +29,17 @@ func New(in NewInstruction) *Network {
 	}
 }
 
-// ApplyInstance starts forward propagation with specified Instance example.
 func (n *Network) ApplyInstance(in *Instance) {
 	n.Layers.ApplyInstance(in)
-	in.Result = InstanceResultNew(InstanceResultNewInstruction{
-		Network: n,
-	})
+	in.Result = InstanceResultNew(n)
+}
+
+func (n *Network) ApplyInstanceResultTrain(in *Instance) {
+	n.ResultTrain.Increment(in.Result.IsCorrect)
+}
+
+func (n *Network) ApplyInstanceResultTest(in *Instance) {
+	n.ResultTest.Increment(in.Result.IsCorrect)
 }
 
 func (n *Network) BackPropagate() {

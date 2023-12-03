@@ -7,19 +7,27 @@ import (
 )
 
 type NetworkResult struct {
+	Label   Label
 	Success *u_progress.Progress
 }
 
-type NetworkResultInstruct struct {
-}
-
-func NetworkResultNew() *NetworkResult {
+func NetworkResultNew(label Label) *NetworkResult {
 	return &NetworkResult{
+		Label:   label,
 		Success: u_progress.ProgressNew(0),
 	}
 }
 
 func (nr *NetworkResult) CliPrint() {
-	u_cli.PrintLn(fmt.Sprintf("↳ NetworkResult..."))
-	u_cli.PrintLn(fmt.Sprintf("    ↳ Success %s", nr.Success.CliTo()))
+	u_cli.PrintLn(fmt.Sprintf("↳ NetworkResult... label[%s] success %s",
+		u_cli.PrintPadRight(8, nr.Label.CliString()),
+		nr.Success.CliTo(),
+	))
+}
+
+func (nr *NetworkResult) Increment(isCorrect bool) {
+	nr.Success.TotalIncrement()
+	if isCorrect {
+		nr.Success.Increment()
+	}
 }
