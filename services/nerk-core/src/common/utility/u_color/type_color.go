@@ -37,18 +37,18 @@ func (c Color) String() string {
 }
 
 func (c Color) Cli() string {
-	return c.GetInfo().ColorCli
+	return c.Info().ColorCli
 }
 
 func (c Color) Puml() string {
-	return c.GetInfo().ColorPuml
+	return c.Info().ColorPuml
 }
 
 func (c Color) Web() string {
-	return c.GetInfo().ColorWeb
+	return c.Info().ColorWeb
 }
 
-func (c Color) GetInfo() ColorInfo {
+func (c Color) Info() ColorInfo {
 	if info, ok := colorInfoMap[c]; ok {
 		return info
 	}

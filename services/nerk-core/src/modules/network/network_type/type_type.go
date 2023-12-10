@@ -4,7 +4,11 @@ import "nerk-core/src/common/utility/u_color"
 
 type Type string
 
-func (t Type) GetInfo() TypeInfo {
+func (t Type) Cli() string {
+	return u_color.CliColor(t.Info().Color, t.String())
+}
+
+func (t Type) Info() TypeInfo {
 	if info, ok := typeInfoMap[t]; ok {
 		return info
 	}

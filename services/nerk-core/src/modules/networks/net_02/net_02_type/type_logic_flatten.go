@@ -1,0 +1,27 @@
+package net_02_type
+
+import "nerk-core/src/common/utility/u_color"
+
+const LogicTypeFlatten LogicType = "flatten"
+
+func LogicFlattenRegister() {
+	LogicTypeRegister(LogicTypeInfo{
+		Type:  LogicTypeFlatten,
+		Color: u_color.ColorGreen,
+	})
+}
+
+type LogicFlatten struct {
+}
+
+func (l *LogicFlatten) Init(in *Layer) {
+
+}
+
+func (l *LogicFlatten) PumlDetails() string {
+	return ""
+}
+
+func (l *LogicFlatten) Type() LogicType {
+	return LogicTypeFlatten
+}

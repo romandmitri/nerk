@@ -7,7 +7,7 @@ import (
 )
 
 func CliColor(c Color, input string) string {
-	return c.GetInfo().ColorCli + input + CliReset
+	return c.Info().ColorCli + input + CliReset
 }
 
 func CliColorFunc(c Color) func(string) string {

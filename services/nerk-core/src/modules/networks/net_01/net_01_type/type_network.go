@@ -15,13 +15,13 @@ type Network struct {
 	ResultTest  *NetworkResult
 }
 
-type NewInstruction struct {
+type NetworkInstruction struct {
 	Name    Label
 	Losser  Losser
 	Learner *Learner
 }
 
-func New(in NewInstruction) *Network {
+func NetworkNew(in NetworkInstruction) *Network {
 	return &Network{
 		Name:    in.Name,
 		Losser:  in.Losser,

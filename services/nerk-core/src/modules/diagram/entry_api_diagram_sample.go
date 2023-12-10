@@ -1,7 +1,7 @@
 package diagram
 
 import (
-	"nerk-core/src/common/adapters/u_diagram"
+	"nerk-core/src/common/adapters/u_puml"
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_ctx/u_ctxtype_api"
 	"nerk-core/src/common/utility/u_lang"
@@ -20,6 +20,6 @@ alpha --> bravo
 		"copyright": config.Copyright(),
 	})
 
-	svg := u_diagram.ConvertSvg(ctx, []byte(data))
+	svg := u_puml.Convert(ctx, data)
 	ctx.ResponseWriteBytes(svg)
 }

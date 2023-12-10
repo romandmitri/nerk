@@ -8,6 +8,7 @@ import (
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_ctx"
+	"nerk-core/src/common/utility/u_ctx/u_ctxtype_cli"
 	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_progress"
 	"nerk-core/src/modules/network/network_type"
@@ -45,6 +46,17 @@ func Register() {
 }
 
 func Execute(in network_type.RunnerInstruction) {
+
+	ctx := in.Ctx
+
+	isTrain := false
+	isTest := false
+
+	if ctx, ok := ctx.(*u_ctxtype_cli.Context); ok {
+		isTrain = ctx.GetArgKeyBool("isTrain")
+		isTest = ctx.GetArgKeyBool("isTest")
+	}
+
 	runner := &Runner{
 		Ctx:             in.Ctx,
 		LimitEpoch:      40,
@@ -54,10 +66,11 @@ func Execute(in network_type.RunnerInstruction) {
 		EncoderFeatures: &net_01_type.EncoderFeatures{},
 		EncoderTruths:   &net_01_type.EncoderTruths{},
 	}
-	if in.IsTrain {
+
+	if isTrain {
 		runner.RunTrain()
 	}
-	if in.IsTest {
+	if isTest {
 		runner.RunTest()
 	}
 }
@@ -82,7 +95,7 @@ func (r *Runner) RunTest() {
 func (r *Runner) GenerateNetwork() {
 	u_cli.PrintLn("")
 	u_cli.Print("Network... ")
-	r.Network = net_01_type.New(net_01_type.NewInstruction{
+	r.Network = net_01_type.NetworkNew(net_01_type.NetworkInstruction{
 		Name:    "MNIST",
 		Losser:  r.Losser,
 		Learner: r.Learner,

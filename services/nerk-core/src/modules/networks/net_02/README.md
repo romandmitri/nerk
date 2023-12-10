@@ -18,6 +18,7 @@
   * https://adeshpande3.github.io/A-Beginner's-Guide-To-Understanding-Convolutional-Neural-Networks/
   * https://adeshpande3.github.io/A-Beginner's-Guide-To-Understanding-Convolutional-Neural-Networks-Part-2/
   * https://www.youtube.com/watch?v=AgkfIQ4IGaM
+  * https://towardsdatascience.com/a-simple-2d-cnn-for-mnist-digit-recognition-a998dbc1e79a
 * Machine Learning Mastery
   * https://machinelearningmastery.com/convolutional-layers-for-deep-learning-neural-networks/
   * https://machinelearningmastery.com/pooling-layers-for-convolutional-neural-networks/
