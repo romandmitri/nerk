@@ -229,7 +229,11 @@ func (ctx *Context) ResponseFeTo() json.RawMessage {
 }
 
 func (ctx *Context) ResponseWrite(in string) {
-	_, err := ctx.ResponseWriter.Write([]byte(in))
+	ctx.ResponseWriteBytes([]byte(in))
+}
+
+func (ctx *Context) ResponseWriteBytes(in []byte) {
+	_, err := ctx.ResponseWriter.Write(in)
 	u_error.Handle(err)
 }
 

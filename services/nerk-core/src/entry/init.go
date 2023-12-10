@@ -5,7 +5,7 @@ func init() {
 }
 
 func initEntryInfoMap() {
-	for _, info := range entryInfoList {
-		entryInfoMap[info.Type] = info
+	for _, info := range typeInfoList {
+		typeInfoMap[info.Type] = info
 	}
 }

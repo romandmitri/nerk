@@ -96,6 +96,35 @@ services:
         target: /var/www/html/scripts/common
     working_dir: /var/www/html
 
+  nerk-diagram:
+    build:
+      context: ../services/nerk-diagram
+      dockerfile: Dockerfile.local
+    #    command: tail -f /dev/null
+    command: java -jar /build/plantuml.jar -picoweb:80
+    container_name: nerk-diagram
+    env_file:
+      - common/secrets/nerk-secrets.env
+    networks:
+      - nerk
+    ports:
+      - target: 80
+        published: 405
+    volumes:
+      - type: bind
+        consistency: consistent
+        source: ../services/nerk-diagram
+        target: /src
+      - type: bind
+        consistency: consistent
+        source: ../scripts/common
+        target: /src/scripts/common
+      - type: bind
+        consistency: consistent
+        source: /tmp/.X11-unix
+        target: /tmp/.X11-unix
+    working_dir: /src
+
   nerk-proxy:
     build:
       context: ../services/nerk-proxy

@@ -1,13 +1,11 @@
 # nerk-core
 
-## `go`
+## Installation (Ubuntu)
 
 Installing `go` is **required** for:
 
 - IDE support (ie: autocompletion).
 - Using `$GOPATH` on host machine to cache packages.
-
-### Installation (Ubuntu)
 
 ```
 sudo snap install go --channel=1.20/stable --classic
@@ -24,3 +22,13 @@ export PATH=$PATH:$GOROOT/bin:$GOPATH/bin
 
 > The `$GOPATH` is necessary to make volume mount into `nerk-core` containers...and yes,
 > you should **restart your computer** for changes to affect in ALL appropriate terminals (ie: IDE).
+
+## Execute
+
+Example commands:
+
+```
+make nerk-core-local-bash
+/src/main cli network-execute --network=net_01 --isTrain=true
+/src/main cli network-execute --network=net_01 --isTest=true
+```

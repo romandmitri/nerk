@@ -174,7 +174,7 @@ function service_configure_post {
 	make_target nerk-database-migrate-local-configure-post
 	make_target nerk-core-local-configure-post
 #	make_target nerk-dash-local-configure-post || true
-#	make_target nerk-diagram-local-configure-post || true
+	make_target nerk-diagram-local-configure-post || true
 #	make_target nerk-web-local-configure-post || true
 }
 

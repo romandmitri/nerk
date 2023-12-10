@@ -44,6 +44,7 @@ func Load() {
 
 	// Url.
 	V.UrlBase = initString("NERK_CORE_URL_BASE", "MISSING")
+	V.UrlDiagram = initString("NERK_CORE_URL_DIAGRAM", "http://nerk-diagram")
 }
 
 func initBool(key string, def bool) bool {

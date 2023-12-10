@@ -39,5 +39,6 @@ type values struct {
 	LogVerbosity  string
 
 	// Url., ie: "http://localhost"
-	UrlBase string
+	UrlBase    string
+	UrlDiagram string
 }

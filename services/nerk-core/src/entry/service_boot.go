@@ -27,7 +27,7 @@ func Boot() {
 		},
 	})
 
-	info := Entry(config.V.AppEntry).GetInfo()
+	info := Type(config.V.AppEntry).GetInfo()
 	if info == nil {
 		ctxBoot.Log(u_log.LogInstruction{
 			Level:    u_log.LevelError,

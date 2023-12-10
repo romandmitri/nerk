@@ -1,0 +1,40 @@
+#FROM --platform=linux/amd64 openjdk:19-alpine3.15
+FROM --platform=linux/amd64 amazoncorretto:21-alpine3.18-jdk
+
+RUN apk --no-cache add \
+	ack \
+	bash \
+	curl \
+	htop \
+	make \
+	nano \
+	tree \
+	util-linux~2
+
+WORKDIR /build
+
+# X11
+RUN apk --no-cache add libxext-dev libxrender-dev libxtst-dev
+
+# https://forum.plantuml.net/9781/invocationtargetexception-fileformat-getjavadimension
+RUN apk --no-cache add ttf-dejavu
+
+# Graphviz
+# See NOTE about versions!
+# https://plantuml.com/graphviz-dot
+RUN apk --no-cache add graphviz
+
+# PlantUML
+ARG PLANT_UML_VERSION="1.2023.12"
+RUN wget https://github.com/plantuml/plantuml/releases/download/v${PLANT_UML_VERSION}/plantuml-${PLANT_UML_VERSION}.jar && \
+	mv plantuml-${PLANT_UML_VERSION}.jar plantuml.jar
+
+# https://vsupalov.com/docker-shared-permissions/
+ARG OWNER_USER=0
+ARG OWNER_GROUP=0
+RUN addgroup -g $OWNER_GROUP user
+RUN adduser -g '' -u $OWNER_USER -S user -G user
+USER user
+
+# PlantUML: Configs.
+ENV PLANTUML_LIMIT_SIZE=32768
