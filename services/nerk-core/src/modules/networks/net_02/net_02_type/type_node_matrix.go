@@ -1,28 +1,25 @@
 package net_02_type
 
-type NodeMatrix [][]*Node
+import (
+	"fmt"
+	"nerk-core/src/common/utility/u_cli"
+	"nerk-core/src/common/utility/u_color"
+	"nerk-core/src/common/utility/u_progress"
+)
 
-type NodeMatrixInstruction struct {
-	Layer *Layer
+type NodeMatrix []NodeVector
 
-	Width   int
-	Height  int
-	Padding int
+func (m *NodeMatrix) Append(in NodeVector) {
+	*m = append(*m, in)
 }
 
-func NodeMatrixNew(in NodeMatrixInstruction) NodeMatrix {
-	xMax := in.Width + in.Padding*2
-	yMax := in.Height + in.Padding*2
-	m := make(NodeMatrix, xMax)
-	for x := 0; x < xMax; x++ {
-		m[x] = make([]*Node, yMax)
-		for y := 0; y < yMax; y++ {
-			m[x][y] = NodeNew(NodeInstruction{
-				Layer: in.Layer,
-			})
+func (m NodeMatrix) ApplyValues(in ValueMatrix, padding int) {
+	for x, yList := range in {
+		for y, value := range yList {
+			node := m[x+padding][y+padding]
+			node.Value = value
 		}
 	}
-	return m
 }
 
 func (m NodeMatrix) Height() int {
@@ -30,6 +27,45 @@ func (m NodeMatrix) Height() int {
 		return 0
 	}
 	return len(m[0])
+}
+
+func (m NodeMatrix) NodePatch(xStart, yStart, width, height int) NodeMatrix {
+	matrix := NodeMatrix{}
+	xMax := xStart + width
+	yMax := yStart + height
+	for x := xStart; x < xMax; x++ {
+		mX := NodeVector{}
+		for y := yStart; y < yMax; y++ {
+			node := m[x][y]
+			mX.Append(node)
+		}
+		matrix.Append(mX)
+	}
+	return matrix
+}
+
+func (m NodeMatrix) PrintPixels(p *u_progress.Progress) {
+	u_cli.PrintLn(fmt.Sprintf("  ↳ %s NodeMatrix... shape[%s]",
+		p.CliTo(),
+		m.Shape().Cli(),
+	))
+	xMax := m.Width()
+	yMax := m.Height()
+	yMaxLen := len(fmt.Sprintf("%d", yMax-1))
+	for y := 0; y < yMax; y++ {
+		u_cli.Print(fmt.Sprintf("    ↳ %s [",
+			u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
+		))
+		for x := 0; x < xMax; x++ {
+			node := m[x][y]
+			node.PrintPixel()
+		}
+		u_cli.PrintEnd("]")
+	}
+}
+
+func (m NodeMatrix) Shape() Shape {
+	return Shape(fmt.Sprintf("%dx%d", m.Width(), m.Height()))
 }
 
 func (m NodeMatrix) Width() int {

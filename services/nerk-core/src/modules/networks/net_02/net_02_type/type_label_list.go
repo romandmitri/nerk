@@ -15,3 +15,7 @@ func LabelListNew(min, max int) LabelList {
 func (ll *LabelList) Append(in Label) {
 	*ll = append(*ll, in)
 }
+
+func (ll LabelList) Length() int {
+	return len(ll)
+}

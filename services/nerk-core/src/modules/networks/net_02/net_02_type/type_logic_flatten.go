@@ -1,6 +1,9 @@
 package net_02_type
 
-import "nerk-core/src/common/utility/u_color"
+import (
+	"fmt"
+	"nerk-core/src/common/utility/u_color"
+)
 
 const LogicTypeFlatten LogicType = "flatten"
 
@@ -16,6 +19,18 @@ type LogicFlatten struct {
 
 func (l *LogicFlatten) Init(in *Layer) {
 
+}
+
+func (l *LogicFlatten) ApplyInstance(in *Instance) {
+
+}
+
+func (l *LogicFlatten) PrintContent() {
+
+}
+
+func (l *LogicFlatten) PrintDetails() string {
+	return fmt.Sprintf("")
 }
 
 func (l *LogicFlatten) PumlDetails() string {

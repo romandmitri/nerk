@@ -1,6 +1,9 @@
 package net_02_type
 
-import "nerk-core/src/common/utility/u_color"
+import (
+	"fmt"
+	"nerk-core/src/common/utility/u_color"
+)
 
 const LogicTypeEmpty LogicType = "empty"
 
@@ -16,6 +19,18 @@ type LogicEmpty struct {
 
 func (l *LogicEmpty) Init(in *Layer) {
 
+}
+
+func (l *LogicEmpty) ApplyInstance(in *Instance) {
+
+}
+
+func (l *LogicEmpty) PrintContent() {
+
+}
+
+func (l *LogicEmpty) PrintDetails() string {
+	return fmt.Sprintf("")
 }
 
 func (l *LogicEmpty) PumlDetails() string {

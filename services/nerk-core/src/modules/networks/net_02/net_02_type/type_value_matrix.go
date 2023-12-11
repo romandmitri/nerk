@@ -9,14 +9,27 @@ type ValueMatrixInstruction struct {
 	Height int
 }
 
-func ValueMatrixNew(width, height int, vList []string) ValueMatrix {
+func ValueMatrixNew(width int, height int, vList []string, scale float64) ValueMatrix {
 	m := make(ValueMatrix, width)
 	for x := 0; x < width; x++ {
 		m[x] = make([]Value, height)
-		for y := 0; y < height; y++ {
-			v := vList[x*width+y]
-			m[x][y] = Value(u_float.StringFrom(v))
+	}
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			v := vList[y*width+x]
+			m[x][y] = Value(u_float.StringFrom(v) * scale)
 		}
 	}
 	return m
+}
+
+func (m ValueMatrix) Height() int {
+	if m.Width() == 0 {
+		return 0
+	}
+	return len(m[0])
+}
+
+func (m ValueMatrix) Width() int {
+	return len(m)
 }

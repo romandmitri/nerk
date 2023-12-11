@@ -26,3 +26,7 @@ func (t LogicType) Puml() string {
 func (t LogicType) String() string {
 	return string(t)
 }
+
+func (t LogicType) StringCli() string {
+	return u_color.CliColor(t.Info().Color, t.String())
+}

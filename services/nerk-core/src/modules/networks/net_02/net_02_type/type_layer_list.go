@@ -19,7 +19,7 @@ func (ll *LayerList) AppendList(inList LayerList) {
 func (ll LayerList) GetPumlConnections() string {
 	list := make([]string, 0)
 	for _, layer := range ll {
-		list = append(list, layer.GetPumlLayerConnections()...)
+		list = append(list, layer.PumlLayerConnections()...)
 	}
 	return strings.Join(list, "\n") + "\n"
 }
@@ -27,7 +27,7 @@ func (ll LayerList) GetPumlConnections() string {
 func (ll LayerList) GetPumlLayers() string {
 	list := make([]string, 0)
 	for _, layer := range ll {
-		list = append(list, layer.GetPumlLayer())
+		list = append(list, layer.PumlLayer())
 	}
 	return strings.Join(list, "\n") + "\n"
 }
@@ -39,4 +39,8 @@ func (ll LayerList) IsHas(in *Layer) bool {
 		}
 	}
 	return false
+}
+
+func (ll LayerList) Length() int {
+	return len(ll)
 }

@@ -1,6 +1,9 @@
 package net_02_type
 
-import "nerk-core/src/common/utility/u_color"
+import (
+	"fmt"
+	"nerk-core/src/common/utility/u_color"
+)
 
 const LogicTypeSoftmax LogicType = "softmax"
 
@@ -16,6 +19,18 @@ type LogicSoftmax struct {
 
 func (l *LogicSoftmax) Init(in *Layer) {
 
+}
+
+func (l *LogicSoftmax) ApplyInstance(in *Instance) {
+
+}
+
+func (l *LogicSoftmax) PrintContent() {
+
+}
+
+func (l *LogicSoftmax) PrintDetails() string {
+	return fmt.Sprintf("")
 }
 
 func (l *LogicSoftmax) PumlDetails() string {

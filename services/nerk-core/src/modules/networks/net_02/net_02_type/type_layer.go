@@ -3,6 +3,8 @@ package net_02_type
 import (
 	"fmt"
 	"nerk-core/src/common/adapters/u_puml"
+	"nerk-core/src/common/utility/u_cli"
+	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_guid"
 )
 
@@ -13,6 +15,11 @@ type Layer struct {
 	Label string
 
 	Logic Logic
+
+	// Deprecated: TODO: reidenzon - Move Stack into Logic if NOT all Layer(s) need it.
+	Stack NodeMatrixStack
+
+	Instance *Instance
 
 	Inputs  LayerList
 	Outputs LayerList
@@ -37,6 +44,22 @@ func LayerNew(network *Network, label string, in LayerNewInstruction) *Layer {
 	return layer
 }
 
+func (l *Layer) ApplyInstance(in *Instance) {
+
+	for _, input := range l.Inputs {
+		if input.Instance != in {
+			return
+		}
+	}
+
+	l.Logic.ApplyInstance(in)
+	l.Instance = in
+
+	for _, output := range l.Outputs {
+		output.ApplyInstance(in)
+	}
+}
+
 func (l *Layer) ConnectInput(in *Layer) {
 	l.Inputs.Append(in)
 	in.Outputs.Append(l)
@@ -57,11 +80,25 @@ func (l *Layer) GetLayers() LayerList {
 	return list
 }
 
-func (l *Layer) GetPumlId() u_puml.Id {
+func (l *Layer) Print() {
+	logicTypeInfo := l.Logic.Type().Info()
+	u_cli.PrintLn("")
+	u_cli.PrintLn(fmt.Sprintf("Layer... name[%s] logic[%s] %s",
+		u_color.CliColor(logicTypeInfo.Color, l.Label),
+		logicTypeInfo.Type.StringCli(),
+		l.Logic.PrintDetails(),
+	))
+	l.Logic.PrintContent()
+	for _, layer := range l.Outputs {
+		layer.Print()
+	}
+}
+
+func (l *Layer) PumlId() u_puml.Id {
 	return u_puml.IdNew(l.Guid.String())
 }
 
-func (l *Layer) GetPumlLayer() string {
+func (l *Layer) PumlLayer() string {
 
 	content := ""
 	content += fmt.Sprintf("**%s**", l.Label)
@@ -75,17 +112,17 @@ func (l *Layer) GetPumlLayer() string {
 	}
 
 	return fmt.Sprintf("rectangle %s [%s]",
-		l.GetPumlId(),
+		l.PumlId(),
 		content,
 	)
 }
 
-func (l *Layer) GetPumlLayerConnections() []string {
+func (l *Layer) PumlLayerConnections() []string {
 	list := make([]string, 0)
 	for _, layer := range l.Outputs {
 		list = append(list, fmt.Sprintf("%s --> %s\n",
-			l.GetPumlId(),
-			layer.GetPumlId(),
+			l.PumlId(),
+			layer.PumlId(),
 		))
 	}
 	return list

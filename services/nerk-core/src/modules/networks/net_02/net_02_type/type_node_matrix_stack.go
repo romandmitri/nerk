@@ -1,18 +1,22 @@
 package net_02_type
 
+import (
+	"fmt"
+	"nerk-core/src/common/utility/u_cli"
+	"nerk-core/src/common/utility/u_color"
+	"nerk-core/src/common/utility/u_progress"
+)
+
 type NodeMatrixStack []NodeMatrix
 
-type NodeMatrixStackInstruction struct {
-	Depth  int
-	Matrix NodeMatrixInstruction
+func (s *NodeMatrixStack) Append(in NodeMatrix) {
+	*s = append(*s, in)
 }
 
-func NodeMatrixStackNew(in NodeMatrixStackInstruction) NodeMatrixStack {
-	ms := make(NodeMatrixStack, in.Depth)
-	for d := 0; d < in.Depth; d++ {
-		ms[d] = NodeMatrixNew(in.Matrix)
-	}
-	return ms
+func (s NodeMatrixStack) ApplyValues(in ValueMatrix, padding int) {
+	// TODO: reidenzon - Argument should be ValueMatrixStack.
+	// TODO: reidenzon - Do NOT assume depth=1 in the stack.
+	s[0].ApplyValues(in, padding)
 }
 
 func (s NodeMatrixStack) Depth() int {
@@ -24,6 +28,25 @@ func (s NodeMatrixStack) Height() int {
 		return 0
 	}
 	return s[0].Height()
+}
+
+func (s NodeMatrixStack) Print() {
+	u_cli.PrintLn(fmt.Sprintf("↳ NodeStack... depth[%s]",
+		u_color.CliYellow(fmt.Sprintf("%d", s.Depth())),
+	))
+	p := u_progress.ProgressNew(s.Depth())
+	for _, m := range s {
+		p.Increment()
+		m.PrintPixels(p)
+	}
+}
+
+func (s NodeMatrixStack) Shape() Shape {
+	return Shape(fmt.Sprintf("%dx%d x%d",
+		s.Width(),
+		s.Height(),
+		s.Depth(),
+	))
 }
 
 func (s NodeMatrixStack) Width() int {

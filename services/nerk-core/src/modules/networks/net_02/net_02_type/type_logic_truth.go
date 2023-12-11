@@ -20,18 +20,47 @@ type LogicTruth struct {
 	InLabels LabelList
 
 	// Runtime.
-	Layer  *Layer
-	Vector NodeVector
+	Layer *Layer
 }
 
 func (l *LogicTruth) Init(in *Layer) {
 	l.Layer = in
-	l.Vector = NodeVectorNewFromLabels(in, l.InLabels)
+	m := NodeMatrix{}
+	mX := NodeVector{}
+	for _, label := range l.InLabels {
+		node := &Node{
+			Layer: l.Layer,
+			Label: label,
+		}
+		mX.Append(node)
+	}
+	m.Append(mX)
+	l.Layer.Stack.Append(m)
+}
+
+func (l *LogicTruth) ApplyInstance(in *Instance) {
+	s := l.Layer.Stack
+	mX := s[0][0]
+	for _, node := range mX {
+		if node.Label == in.Label {
+			node.Value = 1
+		} else {
+			node.Value = 0
+		}
+	}
+}
+
+func (l *LogicTruth) PrintContent() {
+	l.Layer.Stack.Print()
+}
+
+func (l *LogicTruth) PrintDetails() string {
+	return fmt.Sprintf("")
 }
 
 func (l *LogicTruth) PumlDetails() string {
 	return fmt.Sprintf(`labels: %d`,
-		l.Vector.Length(),
+		l.InLabels.Length(),
 	)
 }
 

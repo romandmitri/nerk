@@ -99,7 +99,7 @@ func (r *Runner) LoadInstanceList(label string, limit int, path string) net_02_t
 		}
 		instanceList.Append(&net_02_type.Instance{
 			Label:  net_02_type.Label(row[0]),
-			Values: net_02_type.ValueMatrixNew(28, 28, row[1:]),
+			Values: net_02_type.ValueMatrixNew(28, 28, row[1:], 1.0/255),
 		})
 	}
 
@@ -136,8 +136,17 @@ func (r *Runner) TrainNetwork() {
 			network.ApplyInstance(instance)
 			//network.BackPropagate()
 
+			// TODO: reidenzon - Debug only.
+			network.Print()
+			break
+
 			if progressInstance.IsInterval(progressInstanceInterval) {
-				// TODO: reidenzon - Print...
+				u_cli.PrintLn("")
+				u_cli.PrintLn(fmt.Sprintf("Training... "))
+				u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", progressEpoch.CliTo()))
+				u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", progressInstance.CliTo()))
+
+				network.Print()
 			}
 		}
 
