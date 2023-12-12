@@ -14,11 +14,12 @@ func LogicTypeRegister(info LogicTypeInfo) {
 }
 
 func init() {
-	LogicConvolutionRegister()
-	LogicEmptyRegister()
-	LogicFlattenRegister()
-	LogicInputImageRegister()
-	LogicPoolingRegister()
-	LogicSoftmaxRegister()
-	LogicTruthRegister()
+	LogicRegisterConvolution()
+	LogicRegisterDense()
+	LogicRegisterEmpty()
+	LogicRegisterFlatten()
+	LogicRegisterInputImage()
+	LogicRegisterPooling()
+	LogicRegisterSoftmax()
+	LogicRegisterTruth()
 }

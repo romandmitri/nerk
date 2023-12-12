@@ -7,7 +7,7 @@ import (
 
 const LogicTypeTruth LogicType = "truth"
 
-func LogicTruthRegister() {
+func LogicRegisterTruth() {
 	LogicTypeRegister(LogicTypeInfo{
 		Type:  LogicTypeTruth,
 		Color: u_color.ColorGreenLight,
@@ -29,7 +29,6 @@ func (l *LogicTruth) Init(in *Layer) {
 	mX := NodeVector{}
 	for _, label := range l.InLabels {
 		node := &Node{
-			Layer: l.Layer,
 			Label: label,
 		}
 		mX.Append(node)

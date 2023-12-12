@@ -16,6 +16,14 @@ func (ll *LayerList) AppendList(inList LayerList) {
 	}
 }
 
+func (ll LayerList) EdgeCount() int {
+	count := 0
+	for _, layer := range ll {
+		count += layer.Stack.EdgeCount()
+	}
+	return count
+}
+
 func (ll LayerList) GetPumlConnections() string {
 	list := make([]string, 0)
 	for _, layer := range ll {

@@ -7,7 +7,7 @@ import (
 
 const LogicTypeInputImage LogicType = "input-image"
 
-func LogicInputImageRegister() {
+func LogicRegisterInputImage() {
 	LogicTypeRegister(LogicTypeInfo{
 		Type:  LogicTypeInputImage,
 		Color: u_color.ColorCyan,
@@ -36,8 +36,7 @@ func (l *LogicInputImage) Init(in *Layer) {
 			mX := NodeVector{}
 			for y := 0; y < yMax; y++ {
 				node := &Node{
-					Layer: l.Layer,
-					Label: Label(fmt.Sprintf("%d,%d", x, y)),
+					Label: LabelNewPixel(x, y),
 				}
 				mX.Append(node)
 			}

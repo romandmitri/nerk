@@ -4,11 +4,12 @@ import (
 	"fmt"
 	"math"
 	"nerk-core/src/common/utility/u_color"
+	"nerk-core/src/common/utility/u_int"
 )
 
 const LogicTypePooling LogicType = "pooling"
 
-func LogicPoolingRegister() {
+func LogicRegisterPooling() {
 	LogicTypeRegister(LogicTypeInfo{
 		Type:  LogicTypePooling,
 		Color: u_color.ColorRed,
@@ -37,8 +38,7 @@ func (l *LogicPooling) Init(in *Layer) {
 				mX := NodeVector{}
 				for y := 0; y < yMax; y++ {
 					node := &Node{
-						Layer: l.Layer,
-						Label: Label(fmt.Sprintf("%d,%d", x, y)),
+						Label: LabelNewPixel(x, y),
 					}
 					nodePatch := inMatrix.NodePatch(x*fIn.Stride, y+fIn.Stride, fIn.Width, fIn.Height)
 					node.ConnectPatch(nodePatch, weightMatrix)
@@ -70,12 +70,19 @@ func (l *LogicPooling) PrintContent() {
 }
 
 func (l *LogicPooling) PrintDetails() string {
-	return fmt.Sprintf("")
+	return fmt.Sprintf("filter[%s] edges[%s] output[%s]",
+		l.InFilter.Shape().Cli(),
+		Shape(u_int.GetHuman(l.Layer.Stack.EdgeCount())).Cli(),
+		l.Layer.Stack.Shape().Cli(),
+	)
 }
 
 func (l *LogicPooling) PumlDetails() string {
-	return fmt.Sprintf("filter: %s\noutput: %s",
+	return fmt.Sprintf(`filter: %s
+edges: %s
+output: %s`,
 		l.InFilter.Shape().Puml(),
+		Shape(u_int.GetHuman(l.Layer.Stack.EdgeCount())).Puml(),
 		l.Layer.Stack.Shape().Puml(),
 	)
 }

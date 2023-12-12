@@ -7,7 +7,7 @@ import (
 
 const LogicTypeSoftmax LogicType = "softmax"
 
-func LogicSoftmaxRegister() {
+func LogicRegisterSoftmax() {
 	LogicTypeRegister(LogicTypeInfo{
 		Type:  LogicTypeSoftmax,
 		Color: u_color.ColorYellow,

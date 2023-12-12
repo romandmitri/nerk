@@ -9,6 +9,7 @@
   * https://www.ibm.com/topics/convolutional-neural-networks
   * https://www.rctn.org/bruno/public/papers/Fukushima1980.pdf
   * https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43022.pdf
+    * https://stats.stackexchange.com/questions/184823/how-does-the-depthconcat-operation-in-going-deeper-with-convolutions-work
   * https://en.wikipedia.org/wiki/Convolutional_neural_network
   * https://datascience.stackexchange.com/questions/9175/how-do-subsequent-convolution-layers-work
   * https://arxiv.org/pdf/1707.09725.pdf

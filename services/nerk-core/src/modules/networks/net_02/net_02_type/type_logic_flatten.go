@@ -7,7 +7,7 @@ import (
 
 const LogicTypeFlatten LogicType = "flatten"
 
-func LogicFlattenRegister() {
+func LogicRegisterFlatten() {
 	LogicTypeRegister(LogicTypeInfo{
 		Type:  LogicTypeFlatten,
 		Color: u_color.ColorGreen,

@@ -23,7 +23,7 @@ title "Network\n{copyright}"
 @enduml
 `).With(u_lang.Keys{
 		"copyright": config.Copyright(),
-		"diagram":   n.Diagram(),
+		"diagram":   n.PumlDiagram(),
 	})
 
 	svg := u_puml.Convert(ctx, out)

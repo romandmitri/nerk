@@ -23,6 +23,14 @@ func (s NodeMatrixStack) Depth() int {
 	return len(s)
 }
 
+func (s NodeMatrixStack) EdgeCount() int {
+	count := 0
+	for _, m := range s {
+		count += m.EdgeCount()
+	}
+	return count
+}
+
 func (s NodeMatrixStack) Height() int {
 	if s.Depth() == 0 {
 		return 0

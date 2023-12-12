@@ -7,7 +7,7 @@ import (
 
 const LogicTypeEmpty LogicType = "empty"
 
-func LogicEmptyRegister() {
+func LogicRegisterEmpty() {
 	LogicTypeRegister(LogicTypeInfo{
 		Type:  LogicTypeEmpty,
 		Color: u_color.ColorGrey,
