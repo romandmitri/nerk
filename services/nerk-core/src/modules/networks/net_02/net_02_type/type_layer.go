@@ -19,7 +19,8 @@ type Layer struct {
 	// Deprecated: TODO: reidenzon - Move Stack into Logic if NOT all Layer(s) need it.
 	Stack NodeMatrixStack
 
-	Instance *Instance
+	InstanceInput  *Instance
+	InstanceOutput *Instance
 
 	Inputs  LayerList
 	Outputs LayerList
@@ -47,16 +48,32 @@ func LayerNew(network *Network, label string, in LayerNewInstruction) *Layer {
 func (l *Layer) ApplyInstance(in *Instance) {
 
 	for _, input := range l.Inputs {
-		if input.Instance != in {
+		if input.InstanceInput != in {
 			return
 		}
 	}
 
 	l.Logic.ApplyInstance(in)
-	l.Instance = in
+	l.InstanceInput = in
 
 	for _, output := range l.Outputs {
 		output.ApplyInstance(in)
+	}
+}
+
+func (l *Layer) BackPropagate(in *Instance) {
+
+	for _, output := range l.Outputs {
+		if output.InstanceOutput != in {
+			return
+		}
+	}
+
+	l.Logic.BackPropagate()
+	l.InstanceOutput = in
+
+	for _, input := range l.Inputs {
+		input.BackPropagate(in)
 	}
 }
 
@@ -78,6 +95,20 @@ func (l *Layer) GetLayers() LayerList {
 		list.AppendList(layer.GetLayers())
 	}
 	return list
+}
+
+func (l *Layer) NodeMax() *Node {
+	var n *Node
+	for _, matrix := range l.Stack {
+		for _, vector := range matrix {
+			for _, node := range vector {
+				if n == nil || node.Value > n.Value {
+					n = node
+				}
+			}
+		}
+	}
+	return n
 }
 
 func (l *Layer) Print() {
@@ -120,10 +151,8 @@ func (l *Layer) PumlLayer() string {
 func (l *Layer) PumlLayerConnections() []string {
 	list := make([]string, 0)
 	for _, layer := range l.Outputs {
-		list = append(list, fmt.Sprintf("%s --> %s\n",
-			l.PumlId(),
-			layer.PumlId(),
-		))
+		line := fmt.Sprintf("%s --> %s", l.PumlId(), layer.PumlId())
+		list = append(list, line)
 	}
 	return list
 }

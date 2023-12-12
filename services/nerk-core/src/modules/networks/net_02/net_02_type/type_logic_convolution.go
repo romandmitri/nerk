@@ -3,7 +3,6 @@ package net_02_type
 import (
 	"fmt"
 	"nerk-core/src/common/utility/u_color"
-	"nerk-core/src/common/utility/u_int"
 )
 
 const LogicTypeConvolution LogicType = "convolution"
@@ -31,7 +30,6 @@ func (l *LogicConvolution) Init(in *Layer) {
 	fIn := l.InFilter
 	activator := &ActivatorRelu{}
 	weightGenerator := &WeightGeneratorRange{Min: -.5, Max: +.5}
-	//weightGenerator := &WeightGeneratorRange{Min: -1, Max: +1}
 
 	// Master stack contains NodeMatrix for every input layer.
 	inStack := NodeMatrixStack{}
@@ -107,25 +105,33 @@ func (l *LogicConvolution) ApplyInstance(in *Instance) {
 	}
 }
 
+func (l *LogicConvolution) BackPropagate() {
+	l.Layer.Stack.ComputeDeltas()
+	l.Layer.Stack.ComputeWeights()
+}
+
 func (l *LogicConvolution) PrintContent() {
 	l.Filters.Print()
 	l.Layer.Stack.Print()
 }
 
 func (l *LogicConvolution) PrintDetails() string {
-	return fmt.Sprintf("filters[%s] edges[%s] output[%s]",
+	return fmt.Sprintf("filters[%s] weights[%s] edges[%s] output[%s]",
 		l.Filters.Shape().Cli(),
-		Shape(u_int.GetHuman(l.Layer.Stack.EdgeCount())).Cli(),
+		l.Layer.Stack.WeightCounter().Shape().Cli(),
+		l.Layer.Stack.EdgeCounter().Shape().Cli(),
 		l.Layer.Stack.Shape().Cli(),
 	)
 }
 
 func (l *LogicConvolution) PumlDetails() string {
-	return fmt.Sprintf(`filter: %s
+	return fmt.Sprintf(`filters: %s
+weights: %s,
 edges: %s
 output: %s`,
-		l.InFilter.Shape().Puml(),
-		Shape(u_int.GetHuman(l.Layer.Stack.EdgeCount())).Puml(),
+		l.Filters.Shape().Puml(),
+		l.Layer.Stack.WeightCounter().Shape().Puml(),
+		l.Layer.Stack.EdgeCounter().Shape().Puml(),
 		l.Layer.Stack.Shape().Puml(),
 	)
 }

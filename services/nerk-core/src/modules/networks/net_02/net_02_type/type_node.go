@@ -5,8 +5,10 @@ import "nerk-core/src/common/utility/u_cli"
 type Node struct {
 	Label Label
 
-	Value     Value
 	Activator Activator
+
+	Delta Value
+	Value Value
 
 	Inputs  EdgeList
 	Outputs EdgeList

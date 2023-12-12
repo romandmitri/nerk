@@ -44,8 +44,8 @@ func Execute(in network_type.RunnerInstruction) {
 	runner := &Runner{
 		Ctx: in.Ctx,
 
-		LimitEpoch:    1,
-		LimitInstance: 100,
+		LimitEpoch:    10,
+		LimitInstance: 10000,
 	}
 
 	runner.RunTrain()
@@ -110,7 +110,7 @@ func (r *Runner) LoadInstanceList(label string, limit int, path string) net_02_t
 }
 
 func (r *Runner) LoadInstanceListTest() {
-	r.Network.InstanceListTrain = r.LoadInstanceList("test", r.LimitInstance, config.V.AppRoot+"/tmp/mnist_test.csv")
+	r.Network.InstanceListTest = r.LoadInstanceList("test", r.LimitInstance, config.V.AppRoot+"/tmp/mnist_test.csv")
 }
 
 func (r *Runner) LoadInstanceListTrain() {
@@ -134,19 +134,26 @@ func (r *Runner) TrainNetwork() {
 			progressInstance.Increment()
 
 			network.ApplyInstance(instance)
-			//network.BackPropagate()
+			network.BackPropagate(instance)
 
 			// TODO: reidenzon - Debug only.
-			network.Print()
-			break
+			//network.Print()
+			//break
 
 			if progressInstance.IsInterval(progressInstanceInterval) {
+
+				network.Print()
+
 				u_cli.PrintLn("")
 				u_cli.PrintLn(fmt.Sprintf("Training... "))
 				u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", progressEpoch.CliTo()))
 				u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", progressInstance.CliTo()))
 
-				network.Print()
+				instance.Result.Print()
+
+				// TODO: reidenzon - Add input parse to pause/execute...
+				//time.Sleep(time.Millisecond * 100)
+				//bufio.NewReader(os.Stdin).ReadBytes('\n')
 			}
 		}
 

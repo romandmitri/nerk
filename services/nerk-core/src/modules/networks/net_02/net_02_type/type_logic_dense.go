@@ -3,7 +3,6 @@ package net_02_type
 import (
 	"fmt"
 	"nerk-core/src/common/utility/u_color"
-	"nerk-core/src/common/utility/u_int"
 )
 
 const LogicTypeDense LogicType = "dense"
@@ -27,7 +26,7 @@ type LogicDense struct {
 
 func (l *LogicDense) Init(in *Layer) {
 	l.Layer = in
-	weightGenerator := &WeightGeneratorRange{Min: -1, Max: +1}
+	weightGenerator := &WeightGeneratorRange{Min: -.5, Max: +.5}
 
 	// Generate node vector (as matrix).
 	m := NodeMatrix{}
@@ -75,21 +74,29 @@ func (l *LogicDense) ApplyInstance(in *Instance) {
 	}
 }
 
+func (l *LogicDense) BackPropagate() {
+	l.Layer.Stack.ComputeDeltas()
+	l.Layer.Stack.ComputeWeights()
+}
+
 func (l *LogicDense) PrintContent() {
 	l.Layer.Stack.Print()
 }
 
 func (l *LogicDense) PrintDetails() string {
-	return fmt.Sprintf("edges[%s] output[%s]",
-		Shape(u_int.GetHuman(l.Layer.Stack.EdgeCount())).Cli(),
+	return fmt.Sprintf("weights[%s] edges[%s] output[%s]",
+		l.Layer.Stack.WeightCounter().Shape().Cli(),
+		l.Layer.Stack.EdgeCounter().Shape().Cli(),
 		l.Layer.Stack.Shape().Cli(),
 	)
 }
 
 func (l *LogicDense) PumlDetails() string {
-	return fmt.Sprintf(`edges: %s
+	return fmt.Sprintf(`weights: %s
+edges: %s
 output: %s`,
-		Shape(u_int.GetHuman(l.Layer.Stack.EdgeCount())).Puml(),
+		l.Layer.Stack.WeightCounter().Shape().Puml(),
+		l.Layer.Stack.EdgeCounter().Shape().Puml(),
 		l.Layer.Stack.Shape().Puml(),
 	)
 }

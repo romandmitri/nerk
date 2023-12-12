@@ -6,7 +6,6 @@ import (
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_ctx"
 	"nerk-core/src/common/utility/u_guid"
-	"nerk-core/src/common/utility/u_int"
 )
 
 type Network struct {
@@ -20,6 +19,8 @@ type Network struct {
 	LayerInput  *Layer
 	LayerOutput *Layer
 	LayerTruth  *Layer
+
+	Losser Losser
 }
 
 type NetworkInstruction struct {
@@ -31,8 +32,9 @@ func NetworkNew(in NetworkInstruction) *Network {
 	// https://docs.google.com/spreadsheets/d/135jBBOzy2bSql9YZoVdanD9x7pj_zUnjPOXRQOQrCJU/edit#gid=0
 
 	n := &Network{
-		Ctx:  in.Ctx,
-		Guid: u_guid.NewShort(),
+		Ctx:    in.Ctx,
+		Guid:   u_guid.NewShort(),
+		Losser: &LosserL2{},
 	}
 
 	layerInput := LayerNew(n, "Input", LayerNewInstruction{
@@ -82,15 +84,24 @@ func NetworkNew(in NetworkInstruction) *Network {
 		},
 	})
 
-	layerOutput := LayerNew(n, "Output", LayerNewInstruction{
+	layer60 := LayerNew(n, "Softmax", LayerNewInstruction{
 		Inputs: LayerList{layer50},
 		Logic:  &LogicSoftmax{},
+	})
+
+	labels := LabelListNew(0, 9)
+
+	layerOutput := LayerNew(n, "Output", LayerNewInstruction{
+		Inputs: LayerList{layer60},
+		Logic: &LogicOutput{
+			InLabels: labels,
+		},
 	})
 
 	layerTruth := LayerNew(n, "Truth", LayerNewInstruction{
 		Inputs: LayerList{layerOutput},
 		Logic: &LogicTruth{
-			InLabels: LabelListNew(0, 9),
+			InLabels: labels,
 		},
 	})
 
@@ -103,7 +114,11 @@ func NetworkNew(in NetworkInstruction) *Network {
 
 func (n *Network) ApplyInstance(in *Instance) {
 	n.LayerInput.ApplyInstance(in)
-	// TODO: reidenzon - Track results!
+	in.Result = InstanceResultNew(n)
+}
+
+func (n *Network) BackPropagate(in *Instance) {
+	n.LayerTruth.BackPropagate(in)
 }
 
 func (n *Network) GetLayers() LayerList {
@@ -143,13 +158,15 @@ rectangle %s [
 **Network**
 ==
 layers: %s
+weights: %s
 edges: %s
 ]
 %s ..> %s
 `,
 		n.PumlId(),
 		Shape(fmt.Sprintf("%d", layerList.Length())).Puml(),
-		Shape(u_int.GetHuman(layerList.EdgeCount())).Puml(),
+		layerList.WeightCounter().Shape().Puml(),
+		layerList.EdgeCounter().Shape().Puml(),
 		n.PumlId(),
 		n.LayerInput.PumlId(),
 	)

@@ -19,6 +19,7 @@ func init() {
 	LogicRegisterEmpty()
 	LogicRegisterFlatten()
 	LogicRegisterInputImage()
+	LogicRegisterOutput()
 	LogicRegisterPooling()
 	LogicRegisterSoftmax()
 	LogicRegisterTruth()

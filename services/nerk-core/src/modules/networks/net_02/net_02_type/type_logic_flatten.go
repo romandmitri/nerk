@@ -25,6 +25,10 @@ func (l *LogicFlatten) ApplyInstance(in *Instance) {
 
 }
 
+func (l *LogicFlatten) BackPropagate() {
+
+}
+
 func (l *LogicFlatten) PrintContent() {
 
 }

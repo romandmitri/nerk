@@ -16,12 +16,12 @@ func (ll *LayerList) AppendList(inList LayerList) {
 	}
 }
 
-func (ll LayerList) EdgeCount() int {
-	count := 0
+func (ll LayerList) EdgeCounter() EdgeCounter {
+	ec := EdgeCounter{}
 	for _, layer := range ll {
-		count += layer.Stack.EdgeCount()
+		ec.Merge(layer.Stack.EdgeCounter())
 	}
-	return count
+	return ec
 }
 
 func (ll LayerList) GetPumlConnections() string {
@@ -51,4 +51,12 @@ func (ll LayerList) IsHas(in *Layer) bool {
 
 func (ll LayerList) Length() int {
 	return len(ll)
+}
+
+func (ll LayerList) WeightCounter() WeightCounter {
+	wc := WeightCounter{}
+	for _, layer := range ll {
+		wc.Merge(layer.Stack.WeightCounter())
+	}
+	return wc
 }

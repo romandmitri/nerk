@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
-	"nerk-core/src/common/utility/u_int"
 	"nerk-core/src/common/utility/u_progress"
 )
 
@@ -23,12 +22,16 @@ func (m NodeMatrix) ApplyValues(in ValueMatrix, padding int) {
 	}
 }
 
-func (m NodeMatrix) EdgeCount() int {
-	count := 0
-	for _, v := range m {
-		count += v.EdgeCount()
+func (m NodeMatrix) EdgeCounter() EdgeCounter {
+	ec := EdgeCounter{}
+	for _, vector := range m {
+		for _, node := range vector {
+			for _, edge := range node.Inputs {
+				ec.Append(edge)
+			}
+		}
 	}
-	return count
+	return ec
 }
 
 func (m NodeMatrix) Height() int {
@@ -56,7 +59,7 @@ func (m NodeMatrix) NodePatch(xStart, yStart, width, height int) NodeMatrix {
 func (m NodeMatrix) PrintPixels(p *u_progress.Progress) {
 	u_cli.PrintLn(fmt.Sprintf("  ↳ %s NodeMatrix... edges[%s] shape[%s]",
 		p.CliTo(),
-		Shape(u_int.GetHuman(m.EdgeCount())).Cli(),
+		m.EdgeCounter().Shape().Cli(),
 		m.Shape().Cli(),
 	))
 	xMax := m.Width()

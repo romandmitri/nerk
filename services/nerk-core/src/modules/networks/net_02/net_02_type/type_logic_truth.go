@@ -3,6 +3,8 @@ package net_02_type
 import (
 	"fmt"
 	"nerk-core/src/common/utility/u_color"
+	"nerk-core/src/common/utility/u_error"
+	"nerk-core/src/common/utility/u_int"
 )
 
 const LogicTypeTruth LogicType = "truth"
@@ -25,12 +27,31 @@ type LogicTruth struct {
 
 func (l *LogicTruth) Init(in *Layer) {
 	l.Layer = in
+
+	// Gather input nodes from input layers.
+	inNodes := NodeVector{}
+	for _, inLayer := range l.Layer.Inputs {
+		for _, inMatrix := range inLayer.Stack {
+			for _, inVector := range inMatrix {
+				for _, inNode := range inVector {
+					inNodes.Append(inNode)
+				}
+			}
+		}
+	}
+
+	if inNodes.Length() != l.InLabels.Length() {
+		u_error.Throw("inNodes.Length != InLabels.Length")
+	}
+
 	m := NodeMatrix{}
 	mX := NodeVector{}
-	for _, label := range l.InLabels {
+	for y, label := range l.InLabels {
 		node := &Node{
 			Label: label,
+			Delta: 0,
 		}
+		node.ConnectInput(inNodes[y], nil)
 		mX.Append(node)
 	}
 	m.Append(mX)
@@ -38,8 +59,7 @@ func (l *LogicTruth) Init(in *Layer) {
 }
 
 func (l *LogicTruth) ApplyInstance(in *Instance) {
-	s := l.Layer.Stack
-	mX := s[0][0]
+	mX := l.Layer.Stack[0][0]
 	for _, node := range mX {
 		if node.Label == in.Label {
 			node.Value = 1
@@ -49,17 +69,30 @@ func (l *LogicTruth) ApplyInstance(in *Instance) {
 	}
 }
 
+func (l *LogicTruth) BackPropagate() {
+	// Delta never changes from 0.
+	// No weights to compute.
+}
+
 func (l *LogicTruth) PrintContent() {
 	l.Layer.Stack.Print()
 }
 
 func (l *LogicTruth) PrintDetails() string {
-	return fmt.Sprintf("")
+	return fmt.Sprintf("weights[%s] edges[%s] labels[%s]",
+		l.Layer.Stack.WeightCounter().Shape().Cli(),
+		l.Layer.Stack.EdgeCounter().Shape().Cli(),
+		Shape(u_int.GetHuman(l.InLabels.Length())).Cli(),
+	)
 }
 
 func (l *LogicTruth) PumlDetails() string {
-	return fmt.Sprintf(`labels: %d`,
-		l.InLabels.Length(),
+	return fmt.Sprintf(`weights: %s
+edges: %s
+labels: %s`,
+		l.Layer.Stack.WeightCounter().Shape().Puml(),
+		l.Layer.Stack.EdgeCounter().Shape().Puml(),
+		Shape(u_int.GetHuman(l.InLabels.Length())).Puml(),
 	)
 }
 

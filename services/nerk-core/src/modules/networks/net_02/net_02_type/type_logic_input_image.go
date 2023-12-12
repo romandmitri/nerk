@@ -50,6 +50,10 @@ func (l *LogicInputImage) ApplyInstance(in *Instance) {
 	l.Layer.Stack.ApplyValues(in.Values, l.InPadding)
 }
 
+func (l *LogicInputImage) BackPropagate() {
+
+}
+
 func (l *LogicInputImage) PrintContent() {
 	l.Layer.Stack.Print()
 }

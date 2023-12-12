@@ -18,6 +18,9 @@ var humanIntervalList = []humanInterval{
 func GetHuman(in int) string {
 	var interval humanInterval
 	var size float64
+	if in < humanIntervalList[1].size {
+		return fmt.Sprintf("%d", in)
+	}
 	for _, interval = range humanIntervalList {
 		if size = float64(in) / float64(interval.size); size < 1000 {
 			return fmt.Sprintf("%.2f%s", size, interval.unit)

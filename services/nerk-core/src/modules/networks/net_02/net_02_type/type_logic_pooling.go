@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 	"nerk-core/src/common/utility/u_color"
-	"nerk-core/src/common/utility/u_int"
 )
 
 const LogicTypePooling LogicType = "pooling"
@@ -65,24 +64,31 @@ func (l *LogicPooling) ApplyInstance(in *Instance) {
 	}
 }
 
+func (l *LogicPooling) BackPropagate() {
+
+}
+
 func (l *LogicPooling) PrintContent() {
 	l.Layer.Stack.Print()
 }
 
 func (l *LogicPooling) PrintDetails() string {
-	return fmt.Sprintf("filter[%s] edges[%s] output[%s]",
+	return fmt.Sprintf("filter[%s] weights[%s] edges[%s] output[%s]",
 		l.InFilter.Shape().Cli(),
-		Shape(u_int.GetHuman(l.Layer.Stack.EdgeCount())).Cli(),
+		l.Layer.Stack.WeightCounter().Shape().Cli(),
+		l.Layer.Stack.EdgeCounter().Shape().Cli(),
 		l.Layer.Stack.Shape().Cli(),
 	)
 }
 
 func (l *LogicPooling) PumlDetails() string {
 	return fmt.Sprintf(`filter: %s
+weights: %s,
 edges: %s
 output: %s`,
 		l.InFilter.Shape().Puml(),
-		Shape(u_int.GetHuman(l.Layer.Stack.EdgeCount())).Puml(),
+		l.Layer.Stack.WeightCounter().Shape().Puml(),
+		l.Layer.Stack.EdgeCounter().Shape().Puml(),
 		l.Layer.Stack.Shape().Puml(),
 	)
 }

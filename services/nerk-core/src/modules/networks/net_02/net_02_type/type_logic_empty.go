@@ -25,6 +25,10 @@ func (l *LogicEmpty) ApplyInstance(in *Instance) {
 
 }
 
+func (l *LogicEmpty) BackPropagate() {
+
+}
+
 func (l *LogicEmpty) PrintContent() {
 
 }

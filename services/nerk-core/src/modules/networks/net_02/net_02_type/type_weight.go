@@ -33,7 +33,7 @@ func (w Weight) CliPixel() string {
 }
 
 func (w Weight) CliString() string {
-	return u_color.CliColor(w.Color(), w.String())
+	return u_color.CliColor(w.Color(), u_cli.PrintPadLeft(6, w.String()))
 }
 
 func (w Weight) Float64() float64 {
@@ -55,9 +55,10 @@ func (w Weight) Pointer() *Weight {
 }
 
 func (w Weight) PrintPixel() {
-	u_cli.PrintOut(w.CliPixel())
+	//u_cli.PrintOut(w.CliPixel())
+	u_cli.PrintOut(w.CliString())
 }
 
 func (w Weight) String() string {
-	return fmt.Sprintf("%.3f", w)
+	return fmt.Sprintf("%.2f", w)
 }

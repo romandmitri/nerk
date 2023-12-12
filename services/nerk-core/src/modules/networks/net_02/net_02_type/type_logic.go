@@ -4,6 +4,7 @@ type Logic interface {
 	Init(*Layer)
 
 	ApplyInstance(*Instance)
+	BackPropagate()
 
 	PrintContent()
 	PrintDetails() string
