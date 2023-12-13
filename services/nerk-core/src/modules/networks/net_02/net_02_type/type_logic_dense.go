@@ -33,8 +33,7 @@ func (l *LogicDense) Init(in *Layer) {
 	mX := NodeVector{}
 	for y := 0; y < l.InLength; y++ {
 		node := &Node{
-			Label:     LabelNewPixel(0, y),
-			Activator: l.InActivator,
+			Label: LabelNewPixel(0, y),
 		}
 		mX.Append(node)
 	}
@@ -68,10 +67,10 @@ func (l *LogicDense) ApplyInstance(in *Instance) {
 				for _, edge := range node.Inputs {
 					node.Value += Value(*edge.Weight) * edge.Input.Value
 				}
-				node.Value = node.Activator.Activate(node.Value)
 			}
 		}
 	}
+	l.InActivator.ActivateLayer(l.Layer)
 }
 
 func (l *LogicDense) BackPropagate() {

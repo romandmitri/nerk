@@ -17,10 +17,8 @@ func init() {
 	LogicRegisterConvolution()
 	LogicRegisterDense()
 	LogicRegisterEmpty()
-	LogicRegisterFlatten()
 	LogicRegisterInputImage()
 	LogicRegisterOutput()
 	LogicRegisterPooling()
-	LogicRegisterSoftmax()
 	LogicRegisterTruth()
 }

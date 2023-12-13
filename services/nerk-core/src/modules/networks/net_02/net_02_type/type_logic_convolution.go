@@ -28,11 +28,10 @@ type LogicConvolution struct {
 func (l *LogicConvolution) Init(in *Layer) {
 	l.Layer = in
 	fIn := l.InFilter
-	activator := &ActivatorRelu{}
 	weightGenerator := &WeightGeneratorRange{Min: -.5, Max: +.5}
 
 	// Master stack contains NodeMatrix for every input layer.
-	inStack := NodeMatrixStack{}
+	inStack := NodeStack{}
 	for _, inLayer := range l.Layer.Inputs {
 		for _, inMatrix := range inLayer.Stack {
 			inStack.Append(inMatrix)
@@ -61,8 +60,7 @@ func (l *LogicConvolution) Init(in *Layer) {
 			mX := NodeVector{}
 			for y := 0; y < yMax; y++ {
 				node := &Node{
-					Label:     LabelNewPixel(x, y),
-					Activator: activator,
+					Label: LabelNewPixel(x, y),
 				}
 				mX.Append(node)
 			}
@@ -89,20 +87,22 @@ func (l *LogicConvolution) Init(in *Layer) {
 }
 
 func (l *LogicConvolution) ApplyInstance(in *Instance) {
-	for _, matrix := range l.Layer.Stack {
-		for _, vector := range matrix {
-			for _, node := range vector {
-				// TODO: reidenzon - Change this up?!
-				//  The following activates on the final value instead
-				//  of activating result from each matrix individually.
-				node.Value = 0
-				for _, edge := range node.Inputs {
-					node.Value += Value(*edge.Weight) * edge.Input.Value
-				}
-				node.Value = node.Activator.Activate(node.Value)
-			}
-		}
-	}
+	//activator := &ActivatorRelu{}
+	// TODO: reidenzon - Finish me!
+	//for _, matrix := range l.Layer.Stack {
+	//	for _, vector := range matrix {
+	//		for _, node := range vector {
+	//			// TODO: reidenzon - Change this up?!
+	//			//  The following activates on the final value instead
+	//			//  of activating result from each matrix individually.
+	//			node.Value = 0
+	//			for _, edge := range node.Inputs {
+	//				node.Value += Value(*edge.Weight) * edge.Input.Value
+	//			}
+	//			node.Value = node.Activator.Activate(node.Value)
+	//		}
+	//	}
+	//}
 }
 
 func (l *LogicConvolution) BackPropagate() {

@@ -41,7 +41,7 @@ func (l *LogicOutput) Init(in *Layer) {
 	}
 
 	if inNodes.Length() != l.InLabels.Length() {
-		u_error.Throw("inNodes.Length != InLabels.Length")
+		u_error.Throw("output: inNodes.Length != InLabels.Length")
 	}
 
 	m := NodeMatrix{}

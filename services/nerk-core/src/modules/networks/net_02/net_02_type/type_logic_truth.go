@@ -41,7 +41,7 @@ func (l *LogicTruth) Init(in *Layer) {
 	}
 
 	if inNodes.Length() != l.InLabels.Length() {
-		u_error.Throw("inNodes.Length != InLabels.Length")
+		u_error.Throw("truth: inNodes.Length != InLabels.Length")
 	}
 
 	m := NodeMatrix{}

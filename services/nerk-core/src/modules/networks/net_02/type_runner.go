@@ -122,33 +122,37 @@ func (r *Runner) TrainNetwork() {
 	u_cli.PrintLn("Train...")
 
 	network := r.Network
-	progressEpoch := u_progress.ProgressNew(r.LimitEpoch)
+	pEpoch := u_progress.ProgressNew(r.LimitEpoch)
 
 	for {
-		progressEpoch.Increment()
+		pEpoch.Increment()
 
-		progressInstance := u_progress.ProgressNew(network.InstanceListTrain.Length())
-		progressInstanceInterval := progressInstance.TotalGet() / 10
+		pInstance := u_progress.ProgressNew(network.InstanceListTrain.Length())
+		pInstanceInterval := pInstance.TotalGet() / 10
+
+		r.Network.ResultReset()
 
 		for _, instance := range network.InstanceListTrain {
-			progressInstance.Increment()
+			pInstance.Increment()
 
 			network.ApplyInstance(instance)
+			network.Result.Trained(instance)
 			network.BackPropagate(instance)
 
 			// TODO: reidenzon - Debug only.
 			//network.Print()
 			//break
 
-			if progressInstance.IsInterval(progressInstanceInterval) {
+			if pInstance.IsInterval(pInstanceInterval) {
 
 				network.Print()
 
 				u_cli.PrintLn("")
-				u_cli.PrintLn(fmt.Sprintf("Training... "))
-				u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", progressEpoch.CliTo()))
-				u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", progressInstance.CliTo()))
-
+				//u_cli.PrintLn(fmt.Sprintf("Training... "))
+				u_cli.PrintLn(fmt.Sprintf("...trained!"))
+				u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", pEpoch.CliTo()))
+				network.Result.Print()
+				u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", pInstance.CliTo()))
 				instance.Result.Print()
 
 				// TODO: reidenzon - Add input parse to pause/execute...
@@ -157,7 +161,7 @@ func (r *Runner) TrainNetwork() {
 			}
 		}
 
-		if progressEpoch.PartialGet() == r.LimitEpoch {
+		if pEpoch.PartialGet() == r.LimitEpoch {
 			break
 		}
 	}

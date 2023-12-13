@@ -17,7 +17,7 @@ type Layer struct {
 	Logic Logic
 
 	// Deprecated: TODO: reidenzon - Move Stack into Logic if NOT all Layer(s) need it.
-	Stack NodeMatrixStack
+	Stack NodeStack
 
 	InstanceInput  *Instance
 	InstanceOutput *Instance

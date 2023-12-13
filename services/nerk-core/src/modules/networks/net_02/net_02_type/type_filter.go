@@ -8,7 +8,7 @@ import (
 
 type Filter struct {
 	Bias    *Weight
-	Weights WeightMatrixStack
+	Weights WeightStack
 }
 
 func (f Filter) Depth() int {

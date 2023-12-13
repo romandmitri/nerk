@@ -7,24 +7,24 @@ import (
 	"nerk-core/src/common/utility/u_progress"
 )
 
-type WeightMatrixStack []WeightMatrix
+type WeightStack []WeightMatrix
 
-func (s *WeightMatrixStack) Append(in WeightMatrix) {
+func (s *WeightStack) Append(in WeightMatrix) {
 	*s = append(*s, in)
 }
 
-func (s WeightMatrixStack) Depth() int {
+func (s WeightStack) Depth() int {
 	return len(s)
 }
 
-func (s WeightMatrixStack) Height() int {
+func (s WeightStack) Height() int {
 	if s.Depth() == 0 {
 		return 0
 	}
 	return s[0].Height()
 }
 
-func (s WeightMatrixStack) Print() {
+func (s WeightStack) Print() {
 	u_cli.PrintLn(fmt.Sprintf("    ↳ WeightStack... depth[%s]",
 		u_color.CliYellow(fmt.Sprintf("%d", s.Depth())),
 	))
@@ -35,7 +35,7 @@ func (s WeightMatrixStack) Print() {
 	}
 }
 
-func (s WeightMatrixStack) Shape() Shape {
+func (s WeightStack) Shape() Shape {
 	return Shape(fmt.Sprintf("%dx%d x%d",
 		s.Width(),
 		s.Height(),
@@ -43,7 +43,7 @@ func (s WeightMatrixStack) Shape() Shape {
 	))
 }
 
-func (s WeightMatrixStack) Width() int {
+func (s WeightStack) Width() int {
 	if s.Depth() == 0 {
 		return 0
 	}
