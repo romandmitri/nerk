@@ -30,14 +30,8 @@ type NetworkInstruction struct {
 }
 
 func NetworkNew(in NetworkInstruction) *Network {
-	// TODO: reidenzon - Initial weights borrowed from here to confirm maths.
-	// https://docs.google.com/spreadsheets/d/135jBBOzy2bSql9YZoVdanD9x7pj_zUnjPOXRQOQrCJU/edit#gid=0
-
-	b := &Builder01{}
-	//b := &Builder02{}
-
+	b := &Builder04{}
 	n := b.Build(in)
-
 	return n
 }
 
@@ -50,8 +44,12 @@ func (n *Network) BackPropagate(in *Instance) {
 	n.LayerTruth.BackPropagate(in)
 }
 
-func (n *Network) GetLayers() LayerList {
+func (n *Network) Layers() LayerList {
 	return n.LayerInput.GetLayers()
+}
+
+func (n *Network) LayersLast() LayerList {
+	return LayerList{n.Layers().Last()}
 }
 
 func (n *Network) Print() {
@@ -71,7 +69,7 @@ func (n *Network) PumlDiagram() string {
 
 	out := ""
 
-	layerList := n.GetLayers()
+	layerList := n.Layers()
 
 	out += layerList.GetPumlLayers()
 	out += layerList.GetPumlConnections()

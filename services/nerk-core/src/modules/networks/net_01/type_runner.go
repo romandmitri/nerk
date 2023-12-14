@@ -204,7 +204,7 @@ func (r *Runner) TrainNetwork() {
 		pEpoch.Increment()
 
 		pInstance := u_progress.ProgressNew(len(network.InstanceListTrain))
-		pInstanceInterval := pInstance.TotalGet() / 10
+		pInstance.IntervalSet(10)
 
 		r.Network.ResultTrain = net_01_type.NetworkResultNew("train")
 		r.Network.ResultTest = net_01_type.NetworkResultNew("test")
@@ -216,7 +216,7 @@ func (r *Runner) TrainNetwork() {
 			network.ApplyInstanceResultTrain(instance)
 			network.BackPropagate()
 
-			if !pInstance.IsInterval(pInstanceInterval) {
+			if !pInstance.IntervalIs() {
 				continue
 			}
 
@@ -258,7 +258,7 @@ func (r *Runner) TestNetwork() {
 	u_cli.Print("Test... ")
 
 	pInstance := u_progress.ProgressNew(len(r.Network.InstanceListTest))
-	pInstanceInterval := pInstance.TotalGet() / 10
+	pInstance.IntervalSet(10)
 
 	r.Network.ResultTest = net_01_type.NetworkResultNew("test")
 
@@ -268,7 +268,7 @@ func (r *Runner) TestNetwork() {
 		r.Network.ApplyInstance(instance)
 		r.Network.ApplyInstanceResultTest(instance)
 
-		if !pInstance.IsInterval(pInstanceInterval) {
+		if !pInstance.IntervalIs() {
 			continue
 		}
 

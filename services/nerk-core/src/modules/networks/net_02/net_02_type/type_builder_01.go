@@ -12,37 +12,34 @@ func (b *Builder01) Build(in NetworkInstruction) *Network {
 		Losser:  &LosserL2{},
 	}
 
-	layerInput := LayerNew(n, "Input", LayerNewInstruction{
+	n.LayerInput = LayerNew(n, "Input", LayerNewInstruction{
 		Logic: &LogicInputImage{
 			InDepth: 1, InWidth: 28, InHeight: 28, InPadding: 0,
 		},
 	})
 
-	layer10 := LayerNew(n, "Dense #1", LayerNewInstruction{
-		Inputs: LayerList{layerInput},
+	LayerNew(n, "Dense #1", LayerNewInstruction{
+		Inputs: n.LayersLast(),
 		Logic: &LogicDense{
 			InActivator: &ActivatorSigmoid{},
 			InLength:    20,
 		},
 	})
 
-	layer20 := LayerNew(n, "Dense #2", LayerNewInstruction{
-		Inputs: LayerList{layer10},
+	LayerNew(n, "Dense #2", LayerNewInstruction{
+		Inputs: n.LayersLast(),
 		Logic: &LogicDense{
 			InActivator: &ActivatorSoftmax{},
 			InLength:    10,
 		},
 	})
 
-	layerTruth := LayerNew(n, "Truth", LayerNewInstruction{
-		Inputs: LayerList{layer20},
+	n.LayerTruth = LayerNew(n, "Truth", LayerNewInstruction{
+		Inputs: n.LayersLast(),
 		Logic: &LogicTruth{
 			InLabels: LabelListNew(0, 9),
 		},
 	})
-
-	n.LayerInput = layerInput
-	n.LayerTruth = layerTruth
 
 	return n
 }

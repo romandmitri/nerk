@@ -49,6 +49,14 @@ func (ll LayerList) IsHas(in *Layer) bool {
 	return false
 }
 
+func (ll LayerList) Last() *Layer {
+	length := len(ll)
+	if length == 0 {
+		return nil
+	}
+	return ll[length-1]
+}
+
 func (ll LayerList) Length() int {
 	return len(ll)
 }

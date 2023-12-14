@@ -24,15 +24,21 @@ type Runner struct {
 
 	Network *net_02_type.Network
 
+	// Runtime.
+	ProgressEpoch    *u_progress.Progress
+	ProgressInstance *u_progress.Progress
+
 	// Parameters.
 
-	IsEnter bool
+	IsInstancePrint bool
+	IsInstanceEnter bool
 
-	IsInterval      bool
+	IsIntervalPrint bool
 	IsIntervalSleep bool
 	IsIntervalEnter bool
 
 	IsEpochSleep bool
+	IsEpochEnter bool
 
 	LimitEpoch    int
 	LimitInstance int
@@ -54,12 +60,15 @@ func Execute(in network_type.RunnerInstruction) {
 	runner := &Runner{
 		Ctx: in.Ctx,
 
-		//IsEnter: true,
-		//IsInterval:      true,
-		//IsIntervalSleep: true,
-		//IsIntervalEnter: true,
+		//IsInstancePrint: true,
+		//IsInstanceEnter: true,
 
-		//IsEpochSleep: true,
+		IsIntervalPrint: true,
+		//IsIntervalEnter: true,
+		//IsIntervalSleep: true,
+
+		//IsEpochEnter: true,
+		IsEpochSleep: true,
 
 		LimitEpoch:    40,
 		LimitInstance: 60000,
@@ -139,49 +148,27 @@ func (r *Runner) TrainNetwork() {
 	u_cli.PrintLn("Train...")
 
 	network := r.Network
-	pEpoch := u_progress.ProgressNew(r.LimitEpoch)
+	r.ProgressEpoch = u_progress.ProgressNew(r.LimitEpoch)
 
 	for {
-		pEpoch.Increment()
+		r.ProgressEpoch.Increment()
 
-		pInstance := u_progress.ProgressNew(network.InstanceListTrain.Length())
-		pInstanceInterval := pInstance.TotalGet() / 10
+		r.ProgressInstance = u_progress.ProgressNew(network.InstanceListTrain.Length())
+		r.ProgressInstance.IntervalSet(10)
 
 		r.Network.ResultReset()
 
 		for _, instance := range network.InstanceListTrain {
-			pInstance.Increment()
+			r.ProgressInstance.Increment()
 
 			network.ApplyInstance(instance)
 			network.Result.Trained(instance)
 			network.BackPropagate(instance)
 
-			if r.IsEnter {
-				network.Print()
-				bufio.NewReader(os.Stdin).ReadBytes('\n')
-			}
+			r.WrapPrint(r.IsInstancePrint)
+			r.WrapEnter(r.IsInstanceEnter)
 
-			if pInstance.IsInterval(pInstanceInterval) {
-
-				if r.IsInterval {
-					network.Print()
-				}
-
-				u_cli.PrintLn("")
-				u_cli.PrintLn(fmt.Sprintf("Training... "))
-				u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", pEpoch.CliTo()))
-				network.Result.Print()
-				u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", pInstance.CliTo()))
-				instance.Result.Print()
-
-				if r.IsIntervalSleep {
-					time.Sleep(time.Millisecond * 100)
-				}
-
-				if r.IsIntervalEnter {
-					bufio.NewReader(os.Stdin).ReadBytes('\n')
-				}
-			}
+			r.TrainNetworkPrintInterval(instance)
 		}
 
 		for _, instance := range network.InstanceListTest {
@@ -189,18 +176,57 @@ func (r *Runner) TrainNetwork() {
 			network.Result.Tested(instance)
 		}
 
-		u_cli.PrintLn("")
-		u_cli.PrintLn(fmt.Sprintf("Summary..."))
-		u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", pEpoch.CliTo()))
-		network.Learner.CliPrint()
-		network.Result.Print()
+		r.TrainNetworkPrintEpoch()
 
-		if r.IsEpochSleep {
-			time.Sleep(time.Millisecond * 400)
-		}
+		r.WrapSleep(r.IsEpochSleep, time.Millisecond*1000)
+		r.WrapEnter(r.IsEpochEnter)
 
-		if pEpoch.PartialGet() == r.LimitEpoch {
+		if r.ProgressEpoch.PartialGet() == r.LimitEpoch {
 			break
 		}
+	}
+}
+
+func (r *Runner) TrainNetworkPrintInterval(instance *net_02_type.Instance) {
+	if r.ProgressInstance.IntervalIs() {
+
+		r.WrapPrint(r.IsIntervalPrint)
+
+		u_cli.PrintLn("")
+		u_cli.PrintLn(fmt.Sprintf("Training... "))
+		u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", r.ProgressEpoch.CliTo()))
+		r.Network.Result.Print()
+		u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", r.ProgressInstance.CliTo()))
+		instance.Result.Print()
+
+		r.WrapSleep(r.IsIntervalSleep, time.Millisecond*100)
+		r.WrapEnter(r.IsIntervalEnter)
+	}
+}
+
+func (r *Runner) TrainNetworkPrintEpoch() {
+	u_cli.PrintLn("")
+	u_cli.PrintLn(fmt.Sprintf("Summary..."))
+	u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", r.ProgressEpoch.CliTo()))
+	r.Network.Learner.CliPrint()
+	r.Network.Result.Print()
+
+}
+
+func (r *Runner) WrapPrint(is bool) {
+	if is {
+		r.Network.Print()
+	}
+}
+
+func (r *Runner) WrapSleep(is bool, duration time.Duration) {
+	if is {
+		time.Sleep(duration)
+	}
+}
+
+func (r *Runner) WrapEnter(is bool) {
+	if is {
+		bufio.NewReader(os.Stdin).ReadBytes('\n')
 	}
 }

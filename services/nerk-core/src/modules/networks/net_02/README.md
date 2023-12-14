@@ -35,6 +35,7 @@
   * https://becominghuman.ai/from-human-vision-to-computer-vision-towards-spiked-based-visual-intelligence-and-neuromorphic-913e5de21bf9
 * Backpropagation in Fully Convolutional Networks
   * https://towardsdatascience.com/backpropagation-in-fully-convolutional-networks-fcns-1a13b75fb56a
+  * https://towardsdatascience.com/forward-and-backward-propagation-of-pooling-layers-in-convolutional-neural-networks-11e36d169bec
 * TensorFlow
   * https://www.tensorflow.org/api_docs/python/tf/keras/layers
     * https://github.com/keras-team/keras/blob/v3.0.1/keras/layers/layer.py

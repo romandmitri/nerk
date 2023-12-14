@@ -17,8 +17,9 @@ func LogicRegisterConvolution() {
 type LogicConvolution struct {
 
 	// Instruction.
-	InFilters int
-	InFilter  FilterInstruction
+	InActivator Activator
+	InFilters   int
+	InFilter    FilterInstruction
 
 	// Runtime.
 	Layer   *Layer
@@ -60,7 +61,8 @@ func (l *LogicConvolution) Init(in *Layer) {
 			mX := NodeVector{}
 			for y := 0; y < yMax; y++ {
 				node := &Node{
-					Label: LabelNewPixel(x, y),
+					Label:     LabelNewPixel(x, y),
+					Activator: l.InActivator,
 				}
 				mX.Append(node)
 			}
@@ -88,27 +90,43 @@ func (l *LogicConvolution) Init(in *Layer) {
 }
 
 func (l *LogicConvolution) ApplyInstance(in *Instance) {
-	//activator := &ActivatorRelu{}
-	// TODO: reidenzon - Finish me!
-	//for _, matrix := range l.Layer.Stack {
-	//	for _, vector := range matrix {
-	//		for _, node := range vector {
-	//			// TODO: reidenzon - Change this up?!
-	//			//  The following activates on the final value instead
-	//			//  of activating result from each matrix individually.
-	//			node.Value = 0
-	//			for _, edge := range node.Inputs {
-	//				node.Value += Value(*edge.Weight) * edge.Input.Value
-	//			}
-	//			node.Value = node.Activator.Activate(node.Value)
-	//		}
-	//	}
-	//}
+	for _, matrix := range l.Layer.Stack {
+		for _, vector := range matrix {
+			for _, node := range vector {
+				node.Value = 0
+				for _, edge := range node.Inputs {
+					node.Value += Value(*edge.Weight) * edge.Input.Value
+				}
+			}
+		}
+	}
+	l.InActivator.ActivateLayer(l.Layer)
 }
 
 func (l *LogicConvolution) BackPropagate() {
-	//l.Layer.Stack.ComputeDeltas()
-	//l.Layer.Stack.ComputeWeights()
+	learner := l.Layer.Network.Learner
+
+	for _, matrix := range l.Layer.Stack {
+		for _, vector := range matrix {
+			for _, node := range vector {
+				node.Delta = 0
+				for _, edge := range node.Outputs {
+					node.Delta += Value(*edge.Weight) * edge.Output.Delta * edge.Output.Activator.DeactivateValue(node.Value)
+				}
+			}
+		}
+	}
+
+	for _, matrix := range l.Layer.Stack {
+		for _, vector := range matrix {
+			for _, node := range vector {
+				n := node
+				for _, edge := range n.Inputs {
+					*edge.Weight += Weight(-learner.Rate * n.Delta * edge.Input.Value)
+				}
+			}
+		}
+	}
 }
 
 func (l *LogicConvolution) PrintContent() {
@@ -117,9 +135,10 @@ func (l *LogicConvolution) PrintContent() {
 }
 
 func (l *LogicConvolution) PrintDetails() string {
-	return fmt.Sprintf("filters[%s] weights[%s] edges[%s] output[%s]",
+	return fmt.Sprintf("filters[%s] weights[%s] activator[%s] edges[%s] output[%s]",
 		l.Filters.Shape().Cli(),
 		l.Layer.Stack.WeightCounter().Shape().Cli(),
+		l.InActivator.Type().Cli(),
 		l.Layer.Stack.EdgeCounter().Shape().Cli(),
 		l.Layer.Stack.Shape().Cli(),
 	)
@@ -128,10 +147,12 @@ func (l *LogicConvolution) PrintDetails() string {
 func (l *LogicConvolution) PumlDetails() string {
 	return fmt.Sprintf(`filters: %s
 weights: %s,
+activator: %s,
 edges: %s
 output: %s`,
 		l.Filters.Shape().Puml(),
 		l.Layer.Stack.WeightCounter().Shape().Puml(),
+		l.InActivator.Type().Puml(),
 		l.Layer.Stack.EdgeCounter().Shape().Puml(),
 		l.Layer.Stack.Shape().Puml(),
 	)

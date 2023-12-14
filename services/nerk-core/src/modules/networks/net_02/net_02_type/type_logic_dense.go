@@ -73,29 +73,22 @@ func (l *LogicDense) ApplyInstance(in *Instance) {
 func (l *LogicDense) BackPropagate() {
 	vector := l.Layer.Stack[0][0]
 	learner := l.Layer.Network.Learner
-
-	// Compute deltas.
 	for _, node := range vector {
 		node.Delta = 0
 		for _, edge := range node.Outputs {
 			if edge.Weight == nil {
 				continue
 			}
-			n1 := edge.Input // == node
-			n2 := edge.Output
-			node.Delta += Value(*edge.Weight) * n2.Delta * n2.Activator.DeactivateValue(n1.Value)
+			out := edge.Output
+			node.Delta += Value(*edge.Weight) * out.Delta * out.Activator.DeactivateValue(node.Value)
 		}
 	}
-
-	// Adjust weights.
 	for _, node := range vector {
 		for _, edge := range node.Inputs {
 			if edge.Weight == nil {
 				continue
 			}
-			n1 := edge.Input
-			n2 := edge.Output // == node
-			*edge.Weight += Weight(-learner.Rate * n2.Delta * n1.Value)
+			*edge.Weight += Weight(-learner.Rate * node.Delta * edge.Input.Value)
 		}
 	}
 }

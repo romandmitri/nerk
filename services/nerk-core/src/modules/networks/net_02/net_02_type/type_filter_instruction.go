@@ -8,14 +8,20 @@ type FilterInstruction struct {
 	Stride int
 }
 
+func FilterInstructionNew(d int) FilterInstruction {
+	return FilterInstruction{Width: d, Height: d, Stride: d}
+}
+
 func (f FilterInstruction) Shape() Shape {
 	return Shape(fmt.Sprintf("%dx%d +%d(s)", f.Width, f.Height, f.Stride))
 }
 
-func (f FilterInstruction) Xmax(w int) int {
-	return (w - f.Width + f.Stride) / f.Stride
+func (f FilterInstruction) Xmax(inWidth int) int {
+	// TODO: reidenzon - Try floor(1-(W-f.W)/stride) instead?!
+	// https://towardsdatascience.com/forward-and-backward-propagation-of-pooling-layers-in-convolutional-neural-networks-11e36d169bec
+	return (inWidth - f.Width + f.Stride) / f.Stride
 }
 
-func (f FilterInstruction) Ymax(h int) int {
-	return (h - f.Height + f.Stride) / f.Stride
+func (f FilterInstruction) Ymax(inHeight int) int {
+	return (inHeight - f.Height + f.Stride) / f.Stride
 }

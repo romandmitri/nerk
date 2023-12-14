@@ -18,6 +18,6 @@ func init() {
 	LogicRegisterDense()
 	LogicRegisterEmpty()
 	LogicRegisterInputImage()
-	LogicRegisterPooling()
+	LogicRegisterPoolMax()
 	LogicRegisterTruth()
 }

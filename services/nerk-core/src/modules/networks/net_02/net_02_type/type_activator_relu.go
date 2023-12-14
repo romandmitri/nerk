@@ -1,7 +1,6 @@
 package net_02_type
 
 import (
-	"math"
 	"nerk-core/src/common/utility/u_color"
 )
 
@@ -29,7 +28,10 @@ func (a *ActivatorRelu) ActivateLayer(in *Layer) {
 }
 
 func (a *ActivatorRelu) ActivateValue(in Value) Value {
-	return Value(math.Max(0, in.Float64()))
+	if in <= 0 {
+		return 0
+	}
+	return in
 }
 
 func (a *ActivatorRelu) DeactivateValue(in Value) Value {

@@ -12,12 +12,15 @@ type Progress struct {
 
 	partial int
 	total   int
+
+	interval int
 }
 
 func ProgressNew(total int) *Progress {
 	return &Progress{
-		partial: 0,
-		total:   total,
+		partial:  0,
+		total:    total,
+		interval: 1,
 	}
 }
 
@@ -31,8 +34,8 @@ func (p *Progress) CliTo() string {
 	)
 }
 
-func (p *Progress) CliToAtInterval(in int) {
-	if p.IsInterval(in) {
+func (p *Progress) CliToAtInterval() {
+	if p.IntervalIs() {
 		u_cli.PrintLn(p.CliTo())
 	}
 }
@@ -43,10 +46,14 @@ func (p *Progress) Increment() {
 	//p.m.Unlock()
 }
 
-func (p *Progress) IsInterval(in int) bool {
+func (p *Progress) IntervalIs() bool {
 	//p.m.Lock()
 	//defer p.m.Unlock()
-	return p.partial%in == 0
+	return p.partial%p.interval == 0
+}
+
+func (p *Progress) IntervalSet(in int) {
+	p.interval = p.total / in
 }
 
 func (p *Progress) PartialSet(in int) {
