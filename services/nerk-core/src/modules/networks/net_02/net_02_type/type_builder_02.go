@@ -9,9 +9,10 @@ func (b *Builder02) Build(in NetworkInstruction) *Network {
 	// https://docs.google.com/spreadsheets/d/135jBBOzy2bSql9YZoVdanD9x7pj_zUnjPOXRQOQrCJU/edit#gid=0
 
 	n := &Network{
-		Ctx:    in.Ctx,
-		Guid:   u_guid.NewShort(),
-		Losser: &LosserL2{},
+		Ctx:     in.Ctx,
+		Guid:    u_guid.NewShort(),
+		Learner: &Learner{Rate: 0.01},
+		Losser:  &LosserL2{},
 	}
 
 	layerInput := LayerNew(n, "Input", LayerNewInstruction{
@@ -47,9 +48,9 @@ func (b *Builder02) Build(in NetworkInstruction) *Network {
 	layer40 := LayerNew(n, "Dense #1", LayerNewInstruction{
 		Inputs: LayerList{layer30},
 		Logic: &LogicDense{
-			InActivator: &ActivatorEmpty{},
-			//InActivator: &ActivatorRelu{},
-			InLength: 8,
+			//InActivator: &ActivatorEmpty{},
+			InActivator: &ActivatorRelu{},
+			InLength:    8,
 		},
 	})
 
@@ -61,24 +62,14 @@ func (b *Builder02) Build(in NetworkInstruction) *Network {
 		},
 	})
 
-	labels := LabelListNew(0, 9)
-
-	layerOutput := LayerNew(n, "Output", LayerNewInstruction{
-		Inputs: LayerList{layer50},
-		Logic: &LogicOutput{
-			InLabels: labels,
-		},
-	})
-
 	layerTruth := LayerNew(n, "Truth", LayerNewInstruction{
-		Inputs: LayerList{layerOutput},
+		Inputs: LayerList{layer50},
 		Logic: &LogicTruth{
-			InLabels: labels,
+			InLabels: LabelListNew(0, 9),
 		},
 	})
 
 	n.LayerInput = layerInput
-	n.LayerOutput = layerOutput
 	n.LayerTruth = layerTruth
 
 	return n

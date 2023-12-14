@@ -9,7 +9,7 @@ type LogicTypeInfo struct {
 
 var logicTypeInfoMap = make(map[LogicType]LogicTypeInfo)
 
-func LogicTypeRegister(info LogicTypeInfo) {
+func LogicRegister(info LogicTypeInfo) {
 	logicTypeInfoMap[info.Type] = info
 }
 
@@ -18,7 +18,6 @@ func init() {
 	LogicRegisterDense()
 	LogicRegisterEmpty()
 	LogicRegisterInputImage()
-	LogicRegisterOutput()
 	LogicRegisterPooling()
 	LogicRegisterTruth()
 }

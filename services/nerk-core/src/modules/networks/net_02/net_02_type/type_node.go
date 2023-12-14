@@ -5,18 +5,13 @@ import "nerk-core/src/common/utility/u_cli"
 type Node struct {
 	Label Label
 
+	Activator Activator
+
 	Delta Value
 	Value Value
 
 	Inputs  EdgeList
 	Outputs EdgeList
-}
-
-func NodeBias() *Node {
-	return &Node{
-		Label: "bias",
-		Value: 1,
-	}
 }
 
 func (n *Node) ConnectInput(in *Node, w *Weight) {

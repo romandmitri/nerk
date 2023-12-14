@@ -25,11 +25,7 @@ func (m NodeMatrix) ApplyValues(in ValueMatrix, padding int) {
 func (m NodeMatrix) EdgeCounter() EdgeCounter {
 	ec := EdgeCounter{}
 	for _, vector := range m {
-		for _, node := range vector {
-			for _, edge := range node.Inputs {
-				ec.Append(edge)
-			}
-		}
+		ec.Merge(vector.EdgeCounter())
 	}
 	return ec
 }

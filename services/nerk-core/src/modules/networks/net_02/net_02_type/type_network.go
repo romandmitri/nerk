@@ -16,11 +16,11 @@ type Network struct {
 	InstanceListTrain InstanceList
 	InstanceListTest  InstanceList
 
-	LayerInput  *Layer
-	LayerOutput *Layer
-	LayerTruth  *Layer
+	LayerInput *Layer
+	LayerTruth *Layer
 
-	Losser Losser
+	Learner *Learner
+	Losser  Losser
 
 	Result *NetworkResult
 }

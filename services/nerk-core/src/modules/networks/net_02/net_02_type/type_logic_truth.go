@@ -2,6 +2,8 @@ package net_02_type
 
 import (
 	"fmt"
+	"nerk-core/src/common/utility/u_bool"
+	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_int"
@@ -10,7 +12,7 @@ import (
 const LogicTypeTruth LogicType = "truth"
 
 func LogicRegisterTruth() {
-	LogicTypeRegister(LogicTypeInfo{
+	LogicRegister(LogicTypeInfo{
 		Type:  LogicTypeTruth,
 		Color: u_color.ColorGreenLight,
 	})
@@ -27,6 +29,8 @@ type LogicTruth struct {
 
 func (l *LogicTruth) Init(in *Layer) {
 	l.Layer = in
+	activator := &ActivatorEmpty{}
+	weightGenerator := &WeightGeneratorStatic{Weight: 1}
 
 	// Gather input nodes from input layers.
 	inNodes := NodeVector{}
@@ -48,10 +52,10 @@ func (l *LogicTruth) Init(in *Layer) {
 	mX := NodeVector{}
 	for y, label := range l.InLabels {
 		node := &Node{
-			Label: label,
-			Delta: 0,
+			Label:     label,
+			Activator: activator,
 		}
-		node.ConnectInput(inNodes[y], nil)
+		node.ConnectInput(inNodes[y], weightGenerator.New())
 		mX.Append(node)
 	}
 	m.Append(mX)
@@ -59,23 +63,42 @@ func (l *LogicTruth) Init(in *Layer) {
 }
 
 func (l *LogicTruth) ApplyInstance(in *Instance) {
-	mX := l.Layer.Stack[0][0]
-	for _, node := range mX {
-		if node.Label == in.Label {
-			node.Value = 1
-		} else {
-			node.Value = 0
-		}
+	vector := l.Layer.Stack[0][0]
+	for _, node := range vector {
+		node.Value = node.Inputs[0].Input.Value
 	}
 }
 
 func (l *LogicTruth) BackPropagate() {
-	// Delta never changes from 0.
-	// No weights to compute.
+	instance := l.Layer.InstanceApply
+	vector := l.Layer.Stack[0][0]
+	for _, node := range vector {
+		node.Delta = node.Value - l.ValueTruth(node.Label == instance.Label)
+	}
 }
 
 func (l *LogicTruth) PrintContent() {
-	l.Layer.Stack.Print()
+	instance := l.Layer.InstanceApply
+	vector := l.Layer.Stack[0][0]
+	u_cli.PrintLn(fmt.Sprintf("  ↳ NodeVector... edges[%s] shape[%s] output[%s] truth[%s] is[%s]",
+		vector.EdgeCounter().Shape().Cli(),
+		vector.Shape().Cli(),
+		instance.Result.LabelOutput.Cli(),
+		instance.Result.LabelTruth.Cli(),
+		u_bool.CliString(&instance.Result.IsCorrect),
+	))
+	vMax := vector.Length()
+	vMaxLen := len(fmt.Sprintf("%d", vector.Length()-1))
+	for v := 0; v < vMax; v++ {
+		node := vector[v]
+		u_cli.PrintLn(fmt.Sprintf("    ↳ %s [%s][%s]-[%s] => [%s]",
+			u_cli.PrintPadLeft(vMaxLen, u_color.CliGrey(fmt.Sprintf("%d", v))),
+			node.Value.CliString(),
+			l.ValueTruth(node.Label == instance.Result.LabelOutput).CliPixel(),
+			l.ValueTruth(node.Label == instance.Result.LabelTruth).CliPixel(),
+			node.Delta.CliString(),
+		))
+	}
 }
 
 func (l *LogicTruth) PrintDetails() string {
@@ -98,4 +121,11 @@ labels: %s`,
 
 func (l *LogicTruth) Type() LogicType {
 	return LogicTypeTruth
+}
+
+func (l *LogicTruth) ValueTruth(is bool) Value {
+	if is {
+		return 1
+	}
+	return 0
 }

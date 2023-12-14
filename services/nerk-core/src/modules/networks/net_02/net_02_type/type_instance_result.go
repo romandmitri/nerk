@@ -18,8 +18,8 @@ type InstanceResult struct {
 func InstanceResultNew(n *Network) *InstanceResult {
 	r := &InstanceResult{}
 
-	r.LabelOutput = n.LayerOutput.NodeMax().Label
-	r.LabelTruth = n.LayerTruth.NodeMax().Label
+	r.LabelOutput = n.LayerTruth.NodeMax().Label
+	r.LabelTruth = n.LayerTruth.InstanceApply.Label
 
 	r.IsCorrect = r.LabelOutput == r.LabelTruth
 	r.Loss = n.Losser.ComputeLoss(n)

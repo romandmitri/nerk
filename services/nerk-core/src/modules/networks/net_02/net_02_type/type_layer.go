@@ -19,8 +19,8 @@ type Layer struct {
 	// Deprecated: TODO: reidenzon - Move Stack into Logic if NOT all Layer(s) need it.
 	Stack NodeStack
 
-	InstanceInput  *Instance
-	InstanceOutput *Instance
+	InstanceApply *Instance
+	InstanceBack  *Instance
 
 	Inputs  LayerList
 	Outputs LayerList
@@ -48,13 +48,13 @@ func LayerNew(network *Network, label string, in LayerNewInstruction) *Layer {
 func (l *Layer) ApplyInstance(in *Instance) {
 
 	for _, input := range l.Inputs {
-		if input.InstanceInput != in {
+		if input.InstanceApply != in {
 			return
 		}
 	}
 
 	l.Logic.ApplyInstance(in)
-	l.InstanceInput = in
+	l.InstanceApply = in
 
 	for _, output := range l.Outputs {
 		output.ApplyInstance(in)
@@ -64,13 +64,13 @@ func (l *Layer) ApplyInstance(in *Instance) {
 func (l *Layer) BackPropagate(in *Instance) {
 
 	for _, output := range l.Outputs {
-		if output.InstanceOutput != in {
+		if output.InstanceBack != in {
 			return
 		}
 	}
 
 	l.Logic.BackPropagate()
-	l.InstanceOutput = in
+	l.InstanceBack = in
 
 	for _, input := range l.Inputs {
 		input.BackPropagate(in)
@@ -116,7 +116,7 @@ func (l *Layer) Print() {
 	u_cli.PrintLn("")
 	u_cli.PrintLn(fmt.Sprintf("Layer... name[%s] logic[%s] %s",
 		u_color.CliColor(logicTypeInfo.Color, l.Label),
-		logicTypeInfo.Type.StringCli(),
+		logicTypeInfo.Type.Cli(),
 		l.Logic.PrintDetails(),
 	))
 	l.Logic.PrintContent()

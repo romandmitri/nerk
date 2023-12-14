@@ -8,7 +8,7 @@ import (
 const LogicTypeConvolution LogicType = "convolution"
 
 func LogicRegisterConvolution() {
-	LogicTypeRegister(LogicTypeInfo{
+	LogicRegister(LogicTypeInfo{
 		Type:  LogicTypeConvolution,
 		Color: u_color.ColorBlue,
 	})
@@ -76,7 +76,8 @@ func (l *LogicConvolution) Init(in *Layer) {
 		for x := 0; x < xMax; x++ {
 			for y := 0; y < yMax; y++ {
 				node := matrix[x][y]
-				node.ConnectInput(NodeBias(), filter.Bias)
+				nodeBias := &Node{Label: "bias", Value: 1}
+				node.ConnectInput(nodeBias, filter.Bias)
 				for m, inMatrix := range inStack {
 					nodePatch := inMatrix.NodePatch(x*fIn.Stride, y*fIn.Stride, fIn.Width, fIn.Height)
 					node.ConnectPatch(nodePatch, filter.Weights[m])
@@ -106,8 +107,8 @@ func (l *LogicConvolution) ApplyInstance(in *Instance) {
 }
 
 func (l *LogicConvolution) BackPropagate() {
-	l.Layer.Stack.ComputeDeltas()
-	l.Layer.Stack.ComputeWeights()
+	//l.Layer.Stack.ComputeDeltas()
+	//l.Layer.Stack.ComputeWeights()
 }
 
 func (l *LogicConvolution) PrintContent() {

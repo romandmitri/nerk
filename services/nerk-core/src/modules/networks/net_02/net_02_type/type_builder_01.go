@@ -6,9 +6,10 @@ type Builder01 struct{}
 
 func (b *Builder01) Build(in NetworkInstruction) *Network {
 	n := &Network{
-		Ctx:    in.Ctx,
-		Guid:   u_guid.NewShort(),
-		Losser: &LosserL2{},
+		Ctx:     in.Ctx,
+		Guid:    u_guid.NewShort(),
+		Learner: &Learner{Rate: 0.01},
+		Losser:  &LosserL2{},
 	}
 
 	layerInput := LayerNew(n, "Input", LayerNewInstruction{
@@ -28,29 +29,19 @@ func (b *Builder01) Build(in NetworkInstruction) *Network {
 	layer20 := LayerNew(n, "Dense #2", LayerNewInstruction{
 		Inputs: LayerList{layer10},
 		Logic: &LogicDense{
-			InActivator: &ActivatorEmpty{},
+			InActivator: &ActivatorSoftmax{},
 			InLength:    10,
 		},
 	})
 
-	labels := LabelListNew(0, 9)
-
-	layerOutput := LayerNew(n, "Output", LayerNewInstruction{
-		Inputs: LayerList{layer20},
-		Logic: &LogicOutput{
-			InLabels: labels,
-		},
-	})
-
 	layerTruth := LayerNew(n, "Truth", LayerNewInstruction{
-		Inputs: LayerList{layerOutput},
+		Inputs: LayerList{layer20},
 		Logic: &LogicTruth{
-			InLabels: labels,
+			InLabels: LabelListNew(0, 9),
 		},
 	})
 
 	n.LayerInput = layerInput
-	n.LayerOutput = layerOutput
 	n.LayerTruth = layerTruth
 
 	return n

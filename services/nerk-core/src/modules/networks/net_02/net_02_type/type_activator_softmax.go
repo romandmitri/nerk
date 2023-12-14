@@ -1,6 +1,18 @@
 package net_02_type
 
-import "math"
+import (
+	"math"
+	"nerk-core/src/common/utility/u_color"
+)
+
+const ActivatorTypeSoftmax ActivatorType = "softmax"
+
+func ActivatorRegisterSoftmax() {
+	ActivatorRegister(ActivatorTypeInfo{
+		Type:  ActivatorTypeSoftmax,
+		Color: u_color.ColorCyan,
+	})
+}
 
 type ActivatorSoftmax struct{}
 
@@ -9,7 +21,7 @@ func (a *ActivatorSoftmax) ActivateLayer(in *Layer) {
 	for _, matrix := range in.Stack {
 		for _, vector := range matrix {
 			for _, node := range vector {
-				node.Value = a.ActivateValue(node.Value)
+				node.Value = node.Activator.ActivateValue(node.Value)
 				sum += node.Value
 			}
 		}
@@ -27,10 +39,6 @@ func (a *ActivatorSoftmax) ActivateValue(in Value) Value {
 	return Value(math.Exp(in.Float64()))
 }
 
-func (a *ActivatorSoftmax) DeactivateLayer(in *Layer) {
-	// TODO: reidenzon - Do something!
-}
-
 func (a *ActivatorSoftmax) DeactivateValue(in Value) Value {
 	// https://www.mldawn.com/the-derivative-of-softmaxz-function-w-r-t-z/
 	// https://eli.thegreenplace.net/2016/the-softmax-function-and-its-derivative/
@@ -38,4 +46,8 @@ func (a *ActivatorSoftmax) DeactivateValue(in Value) Value {
 	// TODO: reidenzon - Implement this correctly!!!
 	return in * (1 - in)
 	//return in
+}
+
+func (a *ActivatorSoftmax) Type() ActivatorType {
+	return ActivatorTypeSoftmax
 }

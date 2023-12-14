@@ -9,7 +9,7 @@ import (
 const LogicTypePooling LogicType = "pooling"
 
 func LogicRegisterPooling() {
-	LogicTypeRegister(LogicTypeInfo{
+	LogicRegister(LogicTypeInfo{
 		Type:  LogicTypePooling,
 		Color: u_color.ColorRed,
 	})

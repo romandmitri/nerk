@@ -42,12 +42,12 @@ func (w Weight) Float64() float64 {
 
 func (w Weight) Pixel() string {
 	if w == 0 {
-		return "░░"
+		return "░"
 	}
 	if math.Abs(w.Float64()) < .5 {
-		return "▒▒"
+		return "▒"
 	}
-	return "▓▓"
+	return "▓"
 }
 
 func (w Weight) Pointer() *Weight {

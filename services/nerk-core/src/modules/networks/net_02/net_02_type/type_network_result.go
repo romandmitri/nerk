@@ -34,6 +34,10 @@ func (r *NetworkResult) Trained(in *Instance) {
 
 func (r *NetworkResult) Print() {
 	u_cli.PrintLn(fmt.Sprintf("↳ NetworkResult..."))
-	u_cli.PrintLn(fmt.Sprintf("  ↳ Train... %s", r.Train.CliTo()))
-	u_cli.PrintLn(fmt.Sprintf("  ↳ Test... %s", r.Test.CliTo()))
+	if r.Train.TotalGet() > 0 {
+		u_cli.PrintLn(fmt.Sprintf("  ↳ Train... %s", r.Train.CliTo()))
+	}
+	if r.Test.TotalGet() > 0 {
+		u_cli.PrintLn(fmt.Sprintf("  ↳ Test... %s", r.Test.CliTo()))
+	}
 }

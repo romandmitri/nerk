@@ -8,7 +8,7 @@ import (
 const LogicTypeInputImage LogicType = "input-image"
 
 func LogicRegisterInputImage() {
-	LogicTypeRegister(LogicTypeInfo{
+	LogicRegister(LogicTypeInfo{
 		Type:  LogicTypeInputImage,
 		Color: u_color.ColorCyan,
 	})

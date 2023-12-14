@@ -1,6 +1,7 @@
 package net_02
 
 import (
+	"bufio"
 	"encoding/csv"
 	"fmt"
 	"io"
@@ -13,6 +14,7 @@ import (
 	"nerk-core/src/modules/network/network_type"
 	"nerk-core/src/modules/networks/net_02/net_02_type"
 	"os"
+	"time"
 )
 
 const Type network_type.Type = "net_02"
@@ -23,6 +25,14 @@ type Runner struct {
 	Network *net_02_type.Network
 
 	// Parameters.
+
+	IsEnter bool
+
+	IsInterval      bool
+	IsIntervalSleep bool
+	IsIntervalEnter bool
+
+	IsEpochSleep bool
 
 	LimitEpoch    int
 	LimitInstance int
@@ -44,8 +54,15 @@ func Execute(in network_type.RunnerInstruction) {
 	runner := &Runner{
 		Ctx: in.Ctx,
 
-		LimitEpoch:    10,
-		LimitInstance: 10000,
+		//IsEnter: true,
+		//IsInterval:      true,
+		//IsIntervalSleep: true,
+		//IsIntervalEnter: true,
+
+		//IsEpochSleep: true,
+
+		LimitEpoch:    40,
+		LimitInstance: 60000,
 	}
 
 	runner.RunTrain()
@@ -139,26 +156,47 @@ func (r *Runner) TrainNetwork() {
 			network.Result.Trained(instance)
 			network.BackPropagate(instance)
 
-			// TODO: reidenzon - Debug only.
-			//network.Print()
-			//break
+			if r.IsEnter {
+				network.Print()
+				bufio.NewReader(os.Stdin).ReadBytes('\n')
+			}
 
 			if pInstance.IsInterval(pInstanceInterval) {
 
-				network.Print()
+				if r.IsInterval {
+					network.Print()
+				}
 
 				u_cli.PrintLn("")
-				//u_cli.PrintLn(fmt.Sprintf("Training... "))
-				u_cli.PrintLn(fmt.Sprintf("...trained!"))
+				u_cli.PrintLn(fmt.Sprintf("Training... "))
 				u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", pEpoch.CliTo()))
 				network.Result.Print()
 				u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", pInstance.CliTo()))
 				instance.Result.Print()
 
-				// TODO: reidenzon - Add input parse to pause/execute...
-				//time.Sleep(time.Millisecond * 100)
-				//bufio.NewReader(os.Stdin).ReadBytes('\n')
+				if r.IsIntervalSleep {
+					time.Sleep(time.Millisecond * 100)
+				}
+
+				if r.IsIntervalEnter {
+					bufio.NewReader(os.Stdin).ReadBytes('\n')
+				}
 			}
+		}
+
+		for _, instance := range network.InstanceListTest {
+			network.ApplyInstance(instance)
+			network.Result.Tested(instance)
+		}
+
+		u_cli.PrintLn("")
+		u_cli.PrintLn(fmt.Sprintf("Summary..."))
+		u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", pEpoch.CliTo()))
+		network.Learner.CliPrint()
+		network.Result.Print()
+
+		if r.IsEpochSleep {
+			time.Sleep(time.Millisecond * 400)
 		}
 
 		if pEpoch.PartialGet() == r.LimitEpoch {

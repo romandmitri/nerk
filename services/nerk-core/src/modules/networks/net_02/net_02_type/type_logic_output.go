@@ -1,16 +1,14 @@
 package net_02_type
 
 import (
-	"fmt"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_error"
-	"nerk-core/src/common/utility/u_int"
 )
 
 const LogicTypeOutput LogicType = "output"
 
 func LogicRegisterOutput() {
-	LogicTypeRegister(LogicTypeInfo{
+	LogicRegister(LogicTypeInfo{
 		Type:  LogicTypeOutput,
 		Color: u_color.ColorGreen,
 	})
@@ -65,38 +63,4 @@ func (l *LogicOutput) ApplyInstance(in *Instance) {
 			}
 		}
 	}
-}
-
-func (l *LogicOutput) BackPropagate() {
-	l.Layer.Stack.ComputeDeltas()
-	//l.Layer.Stack.ComputeWeights() // No weights.
-}
-
-func (l *LogicOutput) PrintContent() {
-	l.Layer.Stack.Print()
-}
-
-func (l *LogicOutput) PrintDetails() string {
-	return fmt.Sprintf("weights[%s] edges[%s] output[%s] labels[%s]",
-		l.Layer.Stack.WeightCounter().Shape().Cli(),
-		l.Layer.Stack.EdgeCounter().Shape().Cli(),
-		l.Layer.Stack.Shape().Cli(),
-		Shape(u_int.GetHuman(l.InLabels.Length())).Cli(),
-	)
-}
-
-func (l *LogicOutput) PumlDetails() string {
-	return fmt.Sprintf(`weights: %s
-edges: %s
-output: %s
-labels: %s`,
-		l.Layer.Stack.WeightCounter().Shape().Puml(),
-		l.Layer.Stack.EdgeCounter().Shape().Puml(),
-		l.Layer.Stack.Shape().Puml(),
-		Shape(u_int.GetHuman(l.InLabels.Length())).Puml(),
-	)
-}
-
-func (l *LogicOutput) Type() LogicType {
-	return LogicTypeOutput
 }

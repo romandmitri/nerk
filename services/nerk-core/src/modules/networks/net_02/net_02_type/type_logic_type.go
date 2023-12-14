@@ -4,6 +4,10 @@ import "nerk-core/src/common/utility/u_color"
 
 type LogicType string
 
+func (t LogicType) Cli() string {
+	return u_color.CliColor(t.Info().Color, t.String())
+}
+
 func (t LogicType) Info() LogicTypeInfo {
 	if info, ok := logicTypeInfoMap[t]; ok {
 		return info
@@ -25,8 +29,4 @@ func (t LogicType) Puml() string {
 
 func (t LogicType) String() string {
 	return string(t)
-}
-
-func (t LogicType) StringCli() string {
-	return u_color.CliColor(t.Info().Color, t.String())
 }

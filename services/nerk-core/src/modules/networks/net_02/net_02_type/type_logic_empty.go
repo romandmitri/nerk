@@ -8,7 +8,7 @@ import (
 const LogicTypeEmpty LogicType = "empty"
 
 func LogicRegisterEmpty() {
-	LogicTypeRegister(LogicTypeInfo{
+	LogicRegister(LogicTypeInfo{
 		Type:  LogicTypeEmpty,
 		Color: u_color.ColorGrey,
 	})
