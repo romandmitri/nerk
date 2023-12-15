@@ -5,14 +5,15 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"nerk-core/src/common/adapters/u_storage"
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_ctx"
 	"nerk-core/src/common/utility/u_error"
+	"nerk-core/src/common/utility/u_mime"
 	"nerk-core/src/common/utility/u_progress"
 	"nerk-core/src/modules/network/network_type"
-	"nerk-core/src/modules/networks/net_02/net_02_type"
 	"os"
 	"time"
 )
@@ -22,7 +23,7 @@ const Type network_type.Type = "net_02"
 type Runner struct {
 	Ctx u_ctx.Interface
 
-	Network *net_02_type.Network
+	Network *Network
 
 	// Runtime.
 	ProgressEpoch    *u_progress.Progress
@@ -70,8 +71,8 @@ func Execute(in network_type.RunnerInstruction) {
 		//IsEpochEnter: true,
 		IsEpochSleep: true,
 
-		LimitEpoch:    40,
-		LimitInstance: 60000,
+		LimitEpoch:    1,
+		LimitInstance: 1000, // 60000,
 	}
 
 	runner.RunTrain()
@@ -84,25 +85,38 @@ func (r *Runner) RunTrain() {
 	r.LoadInstanceListTrain()
 	r.LoadInstanceListTest()
 	r.TrainNetwork()
-	//r.TestNetwork()
-	// r.ExportNetwork()
+	r.Export()
+}
+
+func (r *Runner) Export() {
+	u_cli.PrintLn("")
+	u_cli.Print("Exporting... ")
+	file := u_storage.Write(u_storage.WriteInstruction{
+		Data:     r.Network.Export(),
+		MimeType: u_mime.MimeTypeApplicationJson,
+		Suffix:   fmt.Sprintf("-%f", r.Network.Result.Test.Percentage()),
+	})
+	u_cli.PrintEndOk()
+	u_cli.PrintLn(fmt.Sprintf("↳ File... path[%s]",
+		u_color.CliGreen(file.Absolute),
+	))
 }
 
 func (r *Runner) GenerateNetwork() {
 	u_cli.PrintLn("")
 	u_cli.Print("Network...")
-	r.Network = net_02_type.NetworkNew(net_02_type.NetworkInstruction{
+	r.Network = NetworkNew(NetworkInstruction{
 		Ctx: r.Ctx,
 	})
 	u_cli.PrintEndOk()
 }
 
-func (r *Runner) LoadInstanceList(label string, limit int, path string) net_02_type.InstanceList {
+func (r *Runner) LoadInstanceList(label string, limit int, path string) InstanceList {
 
 	u_cli.PrintLn("")
 	u_cli.Print(fmt.Sprintf("Reading... [%s]... ", u_color.CliCyan(label)))
 
-	instanceList := net_02_type.InstanceList{}
+	instanceList := InstanceList{}
 
 	var err error
 
@@ -123,9 +137,9 @@ func (r *Runner) LoadInstanceList(label string, limit int, path string) net_02_t
 		if limit > 0 && len(instanceList) == limit {
 			break
 		}
-		instanceList.Append(&net_02_type.Instance{
-			Label:  net_02_type.Label(row[0]),
-			Values: net_02_type.ValueMatrixNew(28, 28, row[1:], 1.0/255),
+		instanceList.Append(&Instance{
+			Label:  Label(row[0]),
+			Values: ValueMatrixNew(28, 28, row[1:], 1.0/255),
 		})
 	}
 
@@ -150,11 +164,13 @@ func (r *Runner) TrainNetwork() {
 	network := r.Network
 	r.ProgressEpoch = u_progress.ProgressNew(r.LimitEpoch)
 
+	network.Print()
+
 	for {
 		r.ProgressEpoch.Increment()
 
 		r.ProgressInstance = u_progress.ProgressNew(network.InstanceListTrain.Length())
-		r.ProgressInstance.IntervalSet(10)
+		r.ProgressInstance.IntervalSet(20)
 
 		r.Network.ResultReset()
 
@@ -184,10 +200,14 @@ func (r *Runner) TrainNetwork() {
 		if r.ProgressEpoch.PartialGet() == r.LimitEpoch {
 			break
 		}
+
+		// TODO: reidenzon - Listen to interrupt to pause/play/export, etc...
+
+		network.Learner.Reduce()
 	}
 }
 
-func (r *Runner) TrainNetworkPrintInterval(instance *net_02_type.Instance) {
+func (r *Runner) TrainNetworkPrintInterval(instance *Instance) {
 	if r.ProgressInstance.IntervalIs() {
 
 		r.WrapPrint(r.IsIntervalPrint)
@@ -195,9 +215,11 @@ func (r *Runner) TrainNetworkPrintInterval(instance *net_02_type.Instance) {
 		u_cli.PrintLn("")
 		u_cli.PrintLn(fmt.Sprintf("Training... "))
 		u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", r.ProgressEpoch.CliTo()))
-		r.Network.Result.Print()
 		u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", r.ProgressInstance.CliTo()))
 		instance.Result.Print()
+		r.Network.Result.Print()
+
+		r.Network.ResultReset()
 
 		r.WrapSleep(r.IsIntervalSleep, time.Millisecond*100)
 		r.WrapEnter(r.IsIntervalEnter)

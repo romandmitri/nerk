@@ -14,6 +14,9 @@ local-kill:
 local-license:
 	@ make nerk-core-local-license
 
+local-run:
+	@make nerk-core-local-run
+
 local-version:
 	@ ${ROOT_DIRECTORY}/scripts/local-version.sh --version="$(v)"
 
