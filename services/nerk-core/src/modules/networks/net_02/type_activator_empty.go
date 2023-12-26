@@ -8,6 +8,9 @@ func ActivatorRegisterEmpty() {
 	ActivatorRegister(ActivatorTypeInfo{
 		Type:  ActivatorTypeEmpty,
 		Color: u_color.ColorGrey,
+		Import: func() Activator {
+			return &ActivatorEmpty{}
+		},
 	})
 }
 

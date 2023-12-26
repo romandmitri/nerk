@@ -2,7 +2,7 @@
 FROM golang:1.20.0
 
 RUN apt-get update && \
-	apt-get install -y bash ffmpeg htop less imagemagick nano tree
+	apt-get install -y bash htop less nano tree
 
 # The following are installed into default GOPATH of "/go" (see go env GOPATH)
 

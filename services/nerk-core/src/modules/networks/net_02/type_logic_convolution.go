@@ -1,36 +1,47 @@
 package net_02
 
 import (
+	"encoding/json"
 	"fmt"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_guid"
+	"nerk-core/src/common/utility/u_json"
 )
 
 const LogicTypeConvolution LogicType = "convolution"
 
 func LogicRegisterConvolution() {
 	LogicRegister(LogicTypeInfo{
-		Type:  LogicTypeConvolution,
-		Color: u_color.ColorBlue,
+		Type:   LogicTypeConvolution,
+		Color:  u_color.ColorBlue,
+		Import: LogicConvolutionImport,
 	})
 }
 
+type LogicConvolutionInstruction struct {
+	Activator Activator
+	Filters   int
+	Filter    FilterInstruction
+}
+
+func (in LogicConvolutionInstruction) Export() ExportLogicConvolutionInstruction {
+	return ExportLogicConvolutionInstruction{
+		Activator: in.Activator.Type(),
+		Filters:   in.Filters,
+		Filter:    in.Filter.Export(),
+	}
+}
+
 type LogicConvolution struct {
-
-	// Instruction.
-	InActivator Activator
-	InFilters   int
-	InFilter    FilterInstruction
-
-	// Runtime.
+	In      LogicConvolutionInstruction
 	Layer   *Layer
 	Filters FilterList
 }
 
 func (l *LogicConvolution) Init(in *Layer) {
 	l.Layer = in
-	fIn := l.InFilter
-	weightGenerator := &WeightGeneratorRange{Min: -.5, Max: +.5}
+	fIn := l.In.Filter
+	weightGenerator := &WeightGeneratorRange{Network: in.Network, Min: -.5, Max: +.5}
 
 	// Master stack contains NodeMatrix for every input layer.
 	inStack := NodeStack{}
@@ -41,7 +52,7 @@ func (l *LogicConvolution) Init(in *Layer) {
 	}
 
 	// Generate filters.
-	for l.Filters.Length() < l.InFilters {
+	for l.Filters.Length() < l.In.Filters {
 		filter := &Filter{
 			Bias: weightGenerator.New(),
 		}
@@ -56,7 +67,7 @@ func (l *LogicConvolution) Init(in *Layer) {
 	yMax := fIn.Ymax(inStack.Height())
 
 	// Generate output matrix stack to match filter count.
-	for l.Layer.Stack.Depth() < l.InFilters {
+	for l.Layer.Stack.Depth() < l.In.Filters {
 		m := NodeMatrix{}
 		for x := 0; x < xMax; x++ {
 			mX := NodeVector{}
@@ -64,8 +75,9 @@ func (l *LogicConvolution) Init(in *Layer) {
 				node := &Node{
 					Guid:      u_guid.NewShort(),
 					Label:     LabelNewPixel(x, y),
-					Activator: l.InActivator,
+					Activator: l.In.Activator,
 				}
+				in.Network.Nodes.Append(node)
 				mX.Append(node)
 			}
 			m.Append(mX)
@@ -80,11 +92,8 @@ func (l *LogicConvolution) Init(in *Layer) {
 		for x := 0; x < xMax; x++ {
 			for y := 0; y < yMax; y++ {
 				node := matrix[x][y]
-				nodeBias := &Node{
-					Guid:  u_guid.NewShort(),
-					Label: "bias",
-					Value: 1,
-				}
+				nodeBias := NodeBias()
+				in.Network.Nodes.Append(nodeBias)
 				node.ConnectInput(nodeBias, filter.Bias)
 				for m, inMatrix := range inStack {
 					nodePatch := inMatrix.NodePatch(x*fIn.Stride, y*fIn.Stride, fIn.Width, fIn.Height)
@@ -93,6 +102,34 @@ func (l *LogicConvolution) Init(in *Layer) {
 			}
 		}
 	}
+}
+
+func LogicConvolutionImport(inLayer *Layer, exLogic json.RawMessage) Logic {
+	inLogic := u_json.DecodeGeneric[ExportLogicConvolution](exLogic)
+	logic := &LogicConvolution{
+		In:      inLogic.In.Import(),
+		Layer:   inLayer,
+		Filters: inLogic.Filters.Import(inLayer.Network),
+	}
+
+	for _, inMatrix := range inLogic.Stack {
+		m := NodeMatrix{}
+		for _, inVector := range inMatrix {
+			mX := NodeVector{}
+			for _, inNode := range inVector {
+				node := &Node{
+					Guid:      inNode.Guid,
+					Activator: logic.In.Activator,
+				}
+				node.ConnectImport(inLayer.Network, inNode)
+				inLayer.Network.Nodes.Append(node)
+				mX.Append(node)
+			}
+			m.Append(mX)
+		}
+		inLayer.Stack.Append(m)
+	}
+	return logic
 }
 
 func (l *LogicConvolution) ApplyInstance(in *Instance) {
@@ -106,7 +143,7 @@ func (l *LogicConvolution) ApplyInstance(in *Instance) {
 			}
 		}
 	}
-	l.InActivator.ActivateLayer(l.Layer)
+	l.In.Activator.ActivateLayer(l.Layer)
 }
 
 func (l *LogicConvolution) BackPropagate() {
@@ -135,19 +172,32 @@ func (l *LogicConvolution) BackPropagate() {
 	}
 }
 
-func (l *LogicConvolution) Export() ExportLogic {
-	weights := l.Layer.Stack.WeightMap()
-	return struct {
-		Activator ActivatorType   `json:"activator"`
-		Weights   ExportWeightMap `json:"weights"`
-		// TODO: reidenzon - Need filter details! ...although only for diagnostics?!
-		//Filters `json:"filters"`
-		Stack ExportNodeStack `json:"stack"`
-	}{
-		Activator: l.InActivator.Type(),
-		Weights:   weights.Export(),
-		Stack:     l.Layer.Stack.Export(),
+type ExportLogicConvolutionInstruction struct {
+	Activator ActivatorType           `json:"activator"`
+	Filters   int                     `json:"filters"`
+	Filter    ExportFilterInstruction `json:"filter"`
+}
+
+func (in ExportLogicConvolutionInstruction) Import() LogicConvolutionInstruction {
+	return LogicConvolutionInstruction{
+		Activator: in.Activator.Info().Import(),
+		Filters:   in.Filters,
+		Filter:    in.Filter.Import(),
 	}
+}
+
+type ExportLogicConvolution struct {
+	In      ExportLogicConvolutionInstruction `json:"in"`
+	Filters ExportFilterList                  `json:"filters"`
+	Stack   ExportNodeStack                   `json:"stack"`
+}
+
+func (l *LogicConvolution) Export() json.RawMessage {
+	return u_json.Encode(ExportLogicConvolution{
+		In:      l.In.Export(),
+		Filters: l.Filters.Export(),
+		Stack:   l.Layer.Stack.Export(),
+	})
 }
 
 func (l *LogicConvolution) PrintContent() {
@@ -157,11 +207,11 @@ func (l *LogicConvolution) PrintContent() {
 
 func (l *LogicConvolution) PrintDetails() string {
 	return fmt.Sprintf("filter[%s] filters[%s] weights[%s] activator[%s] edges[%s] output[%s]",
-		l.InFilter.Shape().Cli(),
+		l.In.Filter.Shape().Cli(),
 		l.Filters.Shape().Cli(),
 		l.Layer.Stack.WeightMap().Shape().Cli(),
-		l.InActivator.Type().Cli(),
-		l.Layer.Stack.EdgeCounter().Shape().Cli(),
+		l.In.Activator.Type().Cli(),
+		l.Layer.Stack.EdgeMap().Shape().Cli(),
 		l.Layer.Stack.Shape().Cli(),
 	)
 }
@@ -173,11 +223,11 @@ weights: %s,
 activator: %s,
 edges: %s
 output: %s`,
-		l.InFilter.Shape().Puml(),
+		l.In.Filter.Shape().Puml(),
 		l.Filters.Shape().Puml(),
 		l.Layer.Stack.WeightMap().Shape().Puml(),
-		l.InActivator.Type().Puml(),
-		l.Layer.Stack.EdgeCounter().Shape().Puml(),
+		l.In.Activator.Type().Puml(),
+		l.Layer.Stack.EdgeMap().Shape().Puml(),
 		l.Layer.Stack.Shape().Puml(),
 	)
 }

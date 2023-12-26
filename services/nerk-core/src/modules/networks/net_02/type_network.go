@@ -18,6 +18,9 @@ type Network struct {
 	InstanceListTrain InstanceList
 	InstanceListTest  InstanceList
 
+	Nodes   NodeMap
+	Weights WeightMap
+
 	LayerInput *Layer
 	LayerTruth *Layer
 
@@ -32,7 +35,12 @@ type NetworkInstruction struct {
 }
 
 func NetworkNew(in NetworkInstruction) *Network {
-	b := &Builder05{}
+	//b := &Builder01{}
+	//b := &Builder02{}
+	//b := &Builder03{}
+	//b := &Builder04{}
+	//b := &Builder05{}
+	b := &BuilderImport{Path: "2023/12/20231226-2155-0639-6122-31306b2c5fd6-0.980200.json"}
 	n := b.Build(in)
 	return n
 }
@@ -49,7 +57,10 @@ func (n *Network) BackPropagate(in *Instance) {
 func (n *Network) Export() *[]byte {
 	ne := &ExportNetwork{
 		Version: config.V.AppVersion,
-		Builder: n.Builder.Export(),
+		Learner: n.Learner.Export(),
+		Builder: n.Builder.Type(),
+		Result:  n.Result.Export(),
+		Weights: n.Weights.Export(),
 		Layers:  n.Layers().Export(),
 	}
 	return ne.Encode()
@@ -61,20 +72,30 @@ func (n *Network) Layers() LayerList {
 	return list
 }
 
+func (n *Network) LayersByGuidList(inList u_guid.GUIDList) LayerList {
+	list := LayerList{}
+	for _, layer := range n.Layers() {
+		if inList.IsHas(layer.Guid) {
+			list.Append(layer)
+		}
+	}
+	return list
+}
+
 func (n *Network) LayersLast() LayerList {
 	return LayerList{n.Layers().Last()}
 }
 
 func (n *Network) Print() {
+	layerList := n.Layers()
+
 	u_cli.PrintLn("")
 	u_cli.PrintLn("Network...")
+	u_cli.PrintLn(fmt.Sprintf("↳ Builder... [%s]", n.Builder.Type().Cli()))
+	u_cli.PrintLn(fmt.Sprintf("↳ Weights... [%s]", n.Weights.Shape().Cli()))
+	u_cli.PrintLn(fmt.Sprintf("↳ Edges... [%s]", layerList.EdgeMap().Shape().Cli()))
 
-	u_cli.PrintLn("")
-	u_cli.PrintLn("Layers...")
-
-	for _, layer := range n.Layers() {
-		layer.Print()
-	}
+	layerList.Print()
 }
 
 func (n *Network) PumlId() u_puml.Id {
@@ -90,16 +111,19 @@ func (n *Network) PumlDiagram() string {
 	out += layerList.PumpLayers()
 	out += layerList.PumlConnections()
 
-	out += n.PumlNetwork(layerList)
+	out += n.PumlNetwork()
 
 	return out
 }
 
-func (n *Network) PumlNetwork(layerList LayerList) string {
+func (n *Network) PumlNetwork() string {
+	layerList := n.Layers()
 	return fmt.Sprintf(`
 rectangle %s [
 **Network**
 ==
+builder: %s
+nodes: %s
 layers: %s
 weights: %s
 edges: %s
@@ -107,9 +131,11 @@ edges: %s
 %s ..> %s
 `,
 		n.PumlId(),
+		n.Builder.Type().Puml(),
+		n.Nodes.Shape().Puml(),
 		Shape(fmt.Sprintf("%d", layerList.Length())).Puml(),
-		layerList.WeightCounter().Shape().Puml(),
-		layerList.EdgeCounter().Shape().Puml(),
+		n.Weights.Shape().Puml(),
+		layerList.EdgeMap().Shape().Puml(),
 		n.PumlId(),
 		n.LayerInput.PumlId(),
 	)

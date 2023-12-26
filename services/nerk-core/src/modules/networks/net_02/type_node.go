@@ -9,6 +9,8 @@ type Node struct {
 	Guid  u_guid.GUID
 	Label Label
 
+	IsBias bool
+
 	Activator Activator
 
 	Delta Value
@@ -16,6 +18,23 @@ type Node struct {
 
 	Inputs  EdgeList
 	Outputs EdgeList
+}
+
+func NodeBias() *Node {
+	return &Node{
+		Guid:   u_guid.NewShort(),
+		Label:  "bias",
+		IsBias: true,
+		Value:  1,
+	}
+}
+
+func (n *Node) ConnectImport(network *Network, in *ExportNode) {
+	for nodeGuid, weightGuid := range in.Inputs {
+		node := network.Nodes.GetGenerateBias(nodeGuid)
+		weight := network.Weights.Get(weightGuid)
+		n.ConnectInput(node, weight)
+	}
 }
 
 func (n *Node) ConnectInput(in *Node, w *Weight) {
@@ -41,10 +60,12 @@ func (n *Node) ConnectPatch(nMatrix NodeMatrix, wMatrix WeightMatrix) {
 }
 
 func (n *Node) Export() *ExportNode {
-	return &ExportNode{
+	node := &ExportNode{
 		Guid:   n.Guid,
+		IsBias: n.IsBias,
 		Inputs: n.Inputs.Export(),
 	}
+	return node
 }
 
 func (n *Node) PrintPixel() {

@@ -2,6 +2,8 @@ package net_02
 
 import "nerk-core/src/common/utility/u_guid"
 
+const BuilderType05 BuilderType = "builder-05"
+
 type Builder05 struct{}
 
 func (b *Builder05) Build(in NetworkInstruction) *Network {
@@ -13,32 +15,37 @@ func (b *Builder05) Build(in NetworkInstruction) *Network {
 		Ctx:     in.Ctx,
 		Guid:    u_guid.NewShort(),
 		Builder: b,
+		Nodes:   NodeMap{},
+		Weights: WeightMap{},
 		Learner: &Learner{Rate: 0.02, Decay: 0.98},
 		Losser:  &LosserL2{},
 	}
 
 	n.LayerInput = LayerNew(n, "Input", LayerNewInstruction{
 		Logic: &LogicInputImage{
-			InDepth: 1, InWidth: 28, InHeight: 28, InPadding: 0,
+			In: LogicInputImageInstruction{Depth: 1, Width: 28, Height: 28, Padding: 0},
 		},
 	})
 
 	in21 := LayerNew(n, "Convolution", LayerNewInstruction{
 		Inputs: LayerList{n.LayerInput},
 		Logic: &LogicConvolution{
-			InActivator: &ActivatorSigmoid{},
-			InFilters:   4,
-			InFilter:    FilterInstruction{Width: 7, Height: 7, Stride: 2},
+			In: LogicConvolutionInstruction{
+				Activator: &ActivatorSigmoid{},
+				Filters:   8,
+				Filter:    FilterInstruction{Width: 7, Height: 7, Stride: 2},
+			},
 		},
 	})
 
 	LayerNew(n, "Convolution", LayerNewInstruction{
-		//Inputs: n.LayersLast(),
 		Inputs: LayerList{n.LayerInput, in21},
 		Logic: &LogicConvolution{
-			InActivator: &ActivatorSigmoid{},
-			InFilters:   4,
-			InFilter:    FilterInstruction{Width: 5, Height: 5, Stride: 2},
+			In: LogicConvolutionInstruction{
+				Activator: &ActivatorSigmoid{},
+				Filters:   8,
+				Filter:    FilterInstruction{Width: 5, Height: 5, Stride: 2},
+			},
 		},
 	})
 
@@ -67,6 +74,6 @@ func (b *Builder05) Build(in NetworkInstruction) *Network {
 	return n
 }
 
-func (b *Builder05) Export() ExportBuilder {
-	return "Builder05"
+func (b *Builder05) Type() BuilderType {
+	return BuilderType05
 }

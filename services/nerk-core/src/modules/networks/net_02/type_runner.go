@@ -71,21 +71,26 @@ func Execute(in network_type.RunnerInstruction) {
 		//IsEpochEnter: true,
 		IsEpochSleep: true,
 
-		LimitEpoch:    1,
-		LimitInstance: 1000, // 60000,
+		LimitEpoch:    10,
+		LimitInstance: 60000, // 60000,
 	}
 
-	runner.RunTrain()
-	//runner.RunTest()
+	//runner.RunTrain()
+	runner.RunTest()
 }
 
 func (r *Runner) RunTrain() {
 	r.GenerateNetwork()
-	//r.ImportNetwork()
 	r.LoadInstanceListTrain()
 	r.LoadInstanceListTest()
 	r.TrainNetwork()
 	r.Export()
+}
+
+func (r *Runner) RunTest() {
+	r.GenerateNetwork()
+	r.LoadInstanceListTest()
+	r.TestNetwork()
 }
 
 func (r *Runner) Export() {
@@ -97,8 +102,12 @@ func (r *Runner) Export() {
 		Suffix:   fmt.Sprintf("-%f", r.Network.Result.Test.Percentage()),
 	})
 	u_cli.PrintEndOk()
-	u_cli.PrintLn(fmt.Sprintf("↳ File... path[%s]",
-		u_color.CliGreen(file.Absolute),
+	u_cli.PrintLn(fmt.Sprintf("↳ File... size[%s] key[%s]",
+		file.Size.Cli(),
+		file.PathKey.Cli(),
+	))
+	u_cli.PrintLn(fmt.Sprintf("↳ File... host[%s]",
+		file.PathHost.Cli(),
 	))
 }
 
@@ -155,6 +164,27 @@ func (r *Runner) LoadInstanceListTest() {
 
 func (r *Runner) LoadInstanceListTrain() {
 	r.Network.InstanceListTrain = r.LoadInstanceList("train", r.LimitInstance, config.V.AppRoot+"/tmp/mnist_train.csv")
+}
+
+func (r *Runner) TestNetwork() {
+	u_cli.PrintLn("")
+	u_cli.PrintLn("Test...")
+
+	network := r.Network
+	network.Print()
+
+	r.Network.ResultReset()
+
+	for _, instance := range network.InstanceListTest {
+		network.ApplyInstance(instance)
+		network.Result.Tested(instance)
+	}
+
+	network.Print()
+
+	u_cli.PrintLn("")
+	u_cli.PrintLn(fmt.Sprintf("Summary..."))
+	r.Network.Result.Print()
 }
 
 func (r *Runner) TrainNetwork() {

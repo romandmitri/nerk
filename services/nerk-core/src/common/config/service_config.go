@@ -42,6 +42,10 @@ func Load() {
 	V.LogIsSync = initBool("NERK_CORE_LOG_IS_SYNC", false)
 	V.LogVerbosity = initString("NERK_CORE_LOG_VERBOSITY", "default")
 
+	// Path.
+	V.PathRoot = initString("NERK_CORE_PATH_ROOT", "MISSING")
+	V.PathRootCore = V.PathRoot + "/services/nerk-core"
+
 	// Url.
 	V.UrlBase = initString("NERK_CORE_URL_BASE", "MISSING")
 	V.UrlDiagram = initString("NERK_CORE_URL_DIAGRAM", "http://nerk-diagram")

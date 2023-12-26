@@ -15,6 +15,13 @@ func (f Filter) Depth() int {
 	return f.Weights.Depth()
 }
 
+func (f Filter) Export() ExportFilter {
+	return ExportFilter{
+		Bias:    f.Bias.Guid,
+		Weights: f.Weights.Export(),
+	}
+}
+
 func (f Filter) Height() int {
 	return f.Weights.Height()
 }

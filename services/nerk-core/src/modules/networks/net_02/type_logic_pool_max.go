@@ -1,17 +1,20 @@
 package net_02
 
 import (
+	"encoding/json"
 	"fmt"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_guid"
+	"nerk-core/src/common/utility/u_json"
 )
 
 const LogicTypePoolMax LogicType = "pool-max"
 
 func LogicRegisterPoolMax() {
 	LogicRegister(LogicTypeInfo{
-		Type:  LogicTypePoolMax,
-		Color: u_color.ColorRed,
+		Type:   LogicTypePoolMax,
+		Color:  u_color.ColorRed,
+		Import: LogicPoolMaxImport,
 	})
 }
 
@@ -28,6 +31,7 @@ type LogicPoolMax struct {
 func (l *LogicPoolMax) Init(in *Layer) {
 	l.Activator = &ActivatorEmpty{}
 	l.Layer = in
+	weightGenerator := &WeightGeneratorStatic{Network: in.Network, Value: 0}
 	fIn := l.InFilter
 	for _, inLayer := range l.Layer.Inputs {
 		for _, inMatrix := range inLayer.Stack {
@@ -42,9 +46,10 @@ func (l *LogicPoolMax) Init(in *Layer) {
 						Label:     LabelNewPixel(x, y),
 						Activator: l.Activator,
 					}
-					weightMatrix := WeightMatrixNew(fIn.Width, fIn.Height, &WeightGeneratorStatic{Value: 0})
+					weightMatrix := WeightMatrixNew(fIn.Width, fIn.Height, weightGenerator)
 					nodePatch := inMatrix.NodePatch(x*fIn.Stride, y*fIn.Stride, fIn.Width, fIn.Height)
 					node.ConnectPatch(nodePatch, weightMatrix)
+					in.Network.Nodes.Append(node)
 					mX.Append(node)
 				}
 				m.Append(mX)
@@ -52,6 +57,33 @@ func (l *LogicPoolMax) Init(in *Layer) {
 			l.Layer.Stack.Append(m)
 		}
 	}
+}
+
+func LogicPoolMaxImport(inLayer *Layer, exLogic json.RawMessage) Logic {
+	inLogic := u_json.DecodeGeneric[ExportLogicPoolMax](exLogic)
+	logic := &LogicPoolMax{
+		InFilter:  inLogic.InFilter.Import(),
+		Activator: inLogic.Activator.Info().Import(),
+		Layer:     inLayer,
+	}
+	for _, inMatrix := range inLogic.Stack {
+		m := NodeMatrix{}
+		for _, inVector := range inMatrix {
+			mX := NodeVector{}
+			for _, inNode := range inVector {
+				node := &Node{
+					Guid:      inNode.Guid,
+					Activator: logic.Activator,
+				}
+				node.ConnectImport(inLayer.Network, inNode)
+				inLayer.Network.Nodes.Append(node)
+				mX.Append(node)
+			}
+			m.Append(mX)
+		}
+		inLayer.Stack.Append(m)
+	}
+	return logic
 }
 
 func (l *LogicPoolMax) ApplyInstance(in *Instance) {
@@ -96,14 +128,18 @@ func (l *LogicPoolMax) BackPropagate() {
 	}
 }
 
-func (l *LogicPoolMax) Export() ExportLogic {
-	return struct {
-		Activator ActivatorType   `json:"activator"`
-		Stack     ExportNodeStack `json:"stack"`
-	}{
+type ExportLogicPoolMax struct {
+	InFilter  ExportFilterInstruction `json:"filter"`
+	Activator ActivatorType           `json:"activator"`
+	Stack     ExportNodeStack         `json:"stack"`
+}
+
+func (l *LogicPoolMax) Export() json.RawMessage {
+	return u_json.Encode(ExportLogicPoolMax{
+		InFilter:  l.InFilter.Export(),
 		Activator: l.Activator.Type(),
 		Stack:     l.Layer.Stack.Export(),
-	}
+	})
 }
 
 func (l *LogicPoolMax) PrintContent() {
@@ -114,7 +150,7 @@ func (l *LogicPoolMax) PrintDetails() string {
 	return fmt.Sprintf("filter[%s] weights[%s] edges[%s] output[%s]",
 		l.InFilter.Shape().Cli(),
 		l.Layer.Stack.WeightMap().Shape().Cli(),
-		l.Layer.Stack.EdgeCounter().Shape().Cli(),
+		l.Layer.Stack.EdgeMap().Shape().Cli(),
 		l.Layer.Stack.Shape().Cli(),
 	)
 }
@@ -126,7 +162,7 @@ edges: %s
 output: %s`,
 		l.InFilter.Shape().Puml(),
 		l.Layer.Stack.WeightMap().Shape().Puml(),
-		l.Layer.Stack.EdgeCounter().Shape().Puml(),
+		l.Layer.Stack.EdgeMap().Shape().Puml(),
 		l.Layer.Stack.Shape().Puml(),
 	)
 }

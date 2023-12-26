@@ -22,10 +22,10 @@ func (s NodeStack) Depth() int {
 	return len(s)
 }
 
-func (s NodeStack) EdgeCounter() EdgeCounter {
-	ec := EdgeCounter{}
+func (s NodeStack) EdgeMap() EdgeMap {
+	ec := EdgeMap{}
 	for _, m := range s {
-		ec.Merge(m.EdgeCounter())
+		ec.Merge(m.EdgeMap())
 	}
 	return ec
 }
@@ -85,17 +85,17 @@ func (s NodeStack) Shape() Shape {
 }
 
 func (s NodeStack) WeightMap() WeightMap {
-	wc := WeightMap{}
+	wm := WeightMap{}
 	for _, matrix := range s {
 		for _, vector := range matrix {
 			for _, node := range vector {
 				for _, edge := range node.Inputs {
-					wc.Append(edge.Weight)
+					wm.Append(edge.Weight)
 				}
 			}
 		}
 	}
-	return wc
+	return wm
 }
 
 func (s NodeStack) Width() int {

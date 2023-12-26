@@ -1,8 +1,10 @@
 package net_02
 
 import (
+	"encoding/json"
 	"fmt"
 	"nerk-core/src/common/utility/u_color"
+	"nerk-core/src/common/utility/u_json"
 )
 
 const LogicTypeEmpty LogicType = "empty"
@@ -29,8 +31,8 @@ func (l *LogicEmpty) BackPropagate() {
 
 }
 
-func (l *LogicEmpty) Export() ExportLogic {
-	return nil
+func (l *LogicEmpty) Export() json.RawMessage {
+	return u_json.Encode(nil)
 }
 
 func (l *LogicEmpty) PrintContent() {

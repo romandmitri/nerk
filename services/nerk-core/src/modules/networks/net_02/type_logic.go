@@ -1,12 +1,14 @@
 package net_02
 
+import "encoding/json"
+
 type Logic interface {
 	Init(*Layer)
 
 	ApplyInstance(*Instance)
 	BackPropagate()
 
-	Export() ExportLogic
+	Export() json.RawMessage
 
 	PrintContent()
 	PrintDetails() string

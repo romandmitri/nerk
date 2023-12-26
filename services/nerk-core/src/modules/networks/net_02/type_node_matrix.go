@@ -23,10 +23,10 @@ func (m NodeMatrix) ApplyValues(in ValueMatrix, padding int) {
 	}
 }
 
-func (m NodeMatrix) EdgeCounter() EdgeCounter {
-	ec := EdgeCounter{}
+func (m NodeMatrix) EdgeMap() EdgeMap {
+	ec := EdgeMap{}
 	for _, vector := range m {
-		ec.Merge(vector.EdgeCounter())
+		ec.Merge(vector.EdgeMap())
 	}
 	return ec
 }
@@ -64,7 +64,7 @@ func (m NodeMatrix) NodePatch(xStart, yStart, width, height int) NodeMatrix {
 func (m NodeMatrix) PrintPixels(p *u_progress.Progress) {
 	u_cli.PrintLn(fmt.Sprintf("  ↳ %s NodeMatrix... edges[%s] shape[%s]",
 		p.CliTo(),
-		m.EdgeCounter().Shape().Cli(),
+		m.EdgeMap().Shape().Cli(),
 		m.Shape().Cli(),
 	))
 	xMax := m.Width()

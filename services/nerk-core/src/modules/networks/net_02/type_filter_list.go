@@ -13,6 +13,14 @@ func (fl *FilterList) Append(in *Filter) {
 	*fl = append(*fl, in)
 }
 
+func (fl FilterList) Export() ExportFilterList {
+	list := ExportFilterList{}
+	for _, f := range fl {
+		list.Append(f.Export())
+	}
+	return list
+}
+
 func (fl FilterList) Length() int {
 	return len(fl)
 }

@@ -12,6 +12,13 @@ func Decode(jsonRaw json.RawMessage, target interface{}) {
 	u_error.Handle(err)
 }
 
+func DecodeGeneric[Target any](in json.RawMessage) Target {
+	var target Target
+	err := json.Unmarshal(in, &target)
+	u_error.Handle(err)
+	return target
+}
+
 func DecodeWithError(jsonRaw json.RawMessage, target interface{}) error {
 	return json.Unmarshal(jsonRaw, &target)
 }

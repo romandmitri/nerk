@@ -1,37 +1,40 @@
 package net_02
 
 import (
+	"encoding/json"
 	"fmt"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_guid"
+	"nerk-core/src/common/utility/u_json"
 )
 
 const LogicTypeInputImage LogicType = "input-image"
 
 func LogicRegisterInputImage() {
 	LogicRegister(LogicTypeInfo{
-		Type:  LogicTypeInputImage,
-		Color: u_color.ColorCyan,
+		Type:   LogicTypeInputImage,
+		Color:  u_color.ColorCyan,
+		Import: LogicInputImageImport,
 	})
 }
 
+type LogicInputImageInstruction struct {
+	Depth   int // # of channels
+	Width   int
+	Height  int
+	Padding int
+}
+
 type LogicInputImage struct {
-
-	// Instruction.
-	InDepth   int // # of channels
-	InWidth   int
-	InHeight  int
-	InPadding int
-
-	// Runtime.
+	In    LogicInputImageInstruction
 	Layer *Layer
 }
 
 func (l *LogicInputImage) Init(in *Layer) {
 	l.Layer = in
-	xMax := l.InWidth + l.InPadding*2
-	yMax := l.InHeight + l.InPadding*2
-	for d := 0; d < l.InDepth; d++ {
+	xMax := l.In.Width + l.In.Padding*2
+	yMax := l.In.Height + l.In.Padding*2
+	for d := 0; d < l.In.Depth; d++ {
 		m := NodeMatrix{}
 		for x := 0; x < xMax; x++ {
 			mX := NodeVector{}
@@ -40,6 +43,7 @@ func (l *LogicInputImage) Init(in *Layer) {
 					Guid:  u_guid.NewShort(),
 					Label: LabelNewPixel(x, y),
 				}
+				in.Network.Nodes.Append(node)
 				mX.Append(node)
 			}
 			m.Append(mX)
@@ -48,16 +52,55 @@ func (l *LogicInputImage) Init(in *Layer) {
 	}
 }
 
+func LogicInputImageImport(inLayer *Layer, exLogic json.RawMessage) Logic {
+	inLogic := u_json.DecodeGeneric[ExportLogicInputImage](exLogic)
+	logic := &LogicInputImage{
+		In: LogicInputImageInstruction{
+			Padding: inLogic.Padding,
+		},
+		Layer: inLayer,
+	}
+	for _, matrix := range inLogic.Stack {
+		m := NodeMatrix{}
+		for _, vector := range matrix {
+			mX := NodeVector{}
+			for _, node := range vector {
+				n := &Node{
+					Guid: node.Guid,
+				}
+				inLayer.Network.Nodes.Append(n)
+				mX.Append(n)
+			}
+			m.Append(mX)
+		}
+		inLayer.Stack.Append(m)
+	}
+	// TODO: reidenzon - Use the actual Instruction values!
+	logic.In.Depth = inLayer.Stack.Depth()
+	logic.In.Width = inLayer.Stack.Width() - 2*inLogic.Padding
+	logic.In.Height = inLayer.Stack.Height() - 2*inLogic.Padding
+	logic.In.Padding = inLogic.Padding
+	return logic
+}
+
 func (l *LogicInputImage) ApplyInstance(in *Instance) {
-	l.Layer.Stack.ApplyValues(in.Values, l.InPadding)
+	l.Layer.Stack.ApplyValues(in.Values, l.In.Padding)
 }
 
 func (l *LogicInputImage) BackPropagate() {
 
 }
 
-func (l *LogicInputImage) Export() ExportLogic {
-	return nil
+type ExportLogicInputImage struct {
+	Padding int             `json:"padding"`
+	Stack   ExportNodeStack `json:"stack"`
+}
+
+func (l *LogicInputImage) Export() json.RawMessage {
+	return u_json.Encode(ExportLogicInputImage{
+		Padding: l.In.Padding,
+		Stack:   l.Layer.Stack.Export(),
+	})
 }
 
 func (l *LogicInputImage) PrintContent() {
@@ -80,10 +123,10 @@ func (l *LogicInputImage) PumlDetails() string {
 
 func (l *LogicInputImage) StringShapeInput() Shape {
 	return Shape(fmt.Sprintf("%dx%d +%d(p) x%d",
-		l.InWidth,
-		l.InHeight,
-		l.InPadding,
-		l.InDepth,
+		l.In.Width,
+		l.In.Height,
+		l.In.Padding,
+		l.In.Depth,
 	))
 }
 

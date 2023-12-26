@@ -11,7 +11,7 @@ nerk-core-local-license:
 	@ docker exec -it ${CORE_CONTAINER} /src/main cli dev-license --verbosity=debug --verbose="$(verbose)"
 
 nerk-core-local-logs:
-	@ docker logs -f ${CORE_CONTAINER}
+	@ docker logs -f --tail=10 ${CORE_CONTAINER}
 
 nerk-core-local-run:
 	@ docker exec -it ${CORE_CONTAINER} /src/main cli network-execute --network=net_02

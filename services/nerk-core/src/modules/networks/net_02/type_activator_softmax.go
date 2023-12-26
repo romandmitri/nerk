@@ -11,6 +11,9 @@ func ActivatorRegisterSoftmax() {
 	ActivatorRegister(ActivatorTypeInfo{
 		Type:  ActivatorTypeSoftmax,
 		Color: u_color.ColorCyan,
+		Import: func() Activator {
+			return &ActivatorSoftmax{}
+		},
 	})
 }
 

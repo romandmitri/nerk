@@ -11,8 +11,8 @@ import (
 type Layer struct {
 	Network *Network
 
-	Guid  u_guid.GUID
-	Label string
+	Guid u_guid.GUID
+	Name string
 
 	Logic Logic
 
@@ -31,17 +31,30 @@ type LayerNewInstruction struct {
 	Logic  Logic
 }
 
-func LayerNew(network *Network, label string, in LayerNewInstruction) *Layer {
+func LayerNew(network *Network, name string, in LayerNewInstruction) *Layer {
 	layer := &Layer{
 		Network: network,
 		Guid:    u_guid.NewShort(),
-		Label:   label,
+		Name:    name,
 		Logic:   in.Logic,
 		Inputs:  LayerList{},
 		Outputs: LayerList{},
 	}
 	layer.ConnectInputs(in.Inputs)
 	layer.Logic.Init(layer)
+	return layer
+}
+
+func LayerImport(network *Network, in *ExportLayer) *Layer {
+	layer := &Layer{
+		Network: network,
+		Guid:    in.Guid,
+		Name:    in.Name,
+		Inputs:  LayerList{},
+		Outputs: LayerList{},
+	}
+	layer.ConnectInputs(network.LayersByGuidList(in.Inputs))
+	layer.Logic = in.LogicType.Info().Import(layer, in.Logic)
 	return layer
 }
 
@@ -83,6 +96,9 @@ func (l *Layer) ConnectInputs(inList LayerList) {
 }
 
 func (l *Layer) GetLayers(list *LayerList) {
+	if l == nil {
+		return
+	}
 	for _, input := range l.Inputs {
 		if !list.IsHas(input) {
 			return
@@ -112,7 +128,7 @@ func (l *Layer) Print() {
 	logicTypeInfo := l.Logic.Type().Info()
 	u_cli.PrintLn("")
 	u_cli.PrintLn(fmt.Sprintf("Layer... name[%s] logic[%s] %s",
-		u_color.CliColor(logicTypeInfo.Color, l.Label),
+		u_color.CliColor(logicTypeInfo.Color, l.Name),
 		logicTypeInfo.Type.Cli(),
 		l.Logic.PrintDetails(),
 	))
@@ -126,7 +142,7 @@ func (l *Layer) PumlId() u_puml.Id {
 func (l *Layer) PumlLayer() string {
 
 	content := ""
-	content += fmt.Sprintf("**%s**", l.Label)
+	content += fmt.Sprintf("**%s**", l.Name)
 	content += "\n=="
 	content += fmt.Sprintf("\ntype: **%s**", l.Logic.Type().Puml())
 

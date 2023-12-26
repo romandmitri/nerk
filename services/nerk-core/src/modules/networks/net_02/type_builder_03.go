@@ -2,29 +2,36 @@ package net_02
 
 import "nerk-core/src/common/utility/u_guid"
 
+const BuilderType03 BuilderType = "builder-03"
+
 type Builder03 struct{}
 
 func (b *Builder03) Build(in NetworkInstruction) *Network {
+
 	n := &Network{
 		Ctx:     in.Ctx,
 		Guid:    u_guid.NewShort(),
 		Builder: b,
+		Nodes:   NodeMap{},
+		Weights: WeightMap{},
 		Learner: &Learner{Rate: 0.01, Decay: 1},
 		Losser:  &LosserL2{},
 	}
 
 	n.LayerInput = LayerNew(n, "Input", LayerNewInstruction{
 		Logic: &LogicInputImage{
-			InDepth: 1, InWidth: 28, InHeight: 28, InPadding: 2,
+			In: LogicInputImageInstruction{Depth: 1, Width: 28, Height: 28, Padding: 2},
 		},
 	})
 
 	LayerNew(n, "Convolution", LayerNewInstruction{
 		Inputs: n.LayersLast(),
 		Logic: &LogicConvolution{
-			InActivator: &ActivatorRelu{},
-			InFilters:   2,
-			InFilter:    FilterInstruction{Width: 3, Height: 3, Stride: 1},
+			In: LogicConvolutionInstruction{
+				Activator: &ActivatorRelu{},
+				Filters:   2,
+				Filter:    FilterInstruction{Width: 3, Height: 3, Stride: 1},
+			},
 		},
 	})
 
@@ -46,6 +53,6 @@ func (b *Builder03) Build(in NetworkInstruction) *Network {
 	return n
 }
 
-func (b *Builder03) Export() ExportBuilder {
-	return "Builder03"
+func (b *Builder03) Type() BuilderType {
+	return BuilderType03
 }

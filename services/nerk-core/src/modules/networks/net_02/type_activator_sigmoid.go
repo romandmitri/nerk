@@ -15,6 +15,9 @@ func ActivatorRegisterSigmoid() {
 	ActivatorRegister(ActivatorTypeInfo{
 		Type:  ActivatorTypeSigmoid,
 		Color: u_color.ColorBlue,
+		Import: func() Activator {
+			return &ActivatorSigmoid{}
+		},
 	})
 }
 

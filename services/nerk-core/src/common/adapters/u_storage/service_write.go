@@ -1,6 +1,7 @@
 package u_storage
 
 import (
+	"nerk-core/src/common/utility/u_byte"
 	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_mime"
 	"os"
@@ -14,9 +15,12 @@ type WriteInstruction struct {
 }
 
 type WriteResult struct {
-	Absolute string // ie: "/src/data/2023/05/08/abc.png"
-	Relative string // ie: "2023/05/08/abc.png"
-	Filename string // ie: "abc.png"
+	PathHost     Host     // ie: "/src/romandmitri/nerk/services/nerk-core/data/2023/05/08/abc.png"
+	PathAbsolute Absolute // ie: "/src/data/2023/05/08/abc.png"
+	PathKey      Key      // ie: "2023/05/08/abc.png"
+	PathFilename Filename // ie: "abc.png"
+
+	Size u_byte.Size
 }
 
 func Write(in WriteInstruction) WriteResult {
@@ -25,18 +29,23 @@ func Write(in WriteInstruction) WriteResult {
 
 	// TODO: reidenzon - Make a volume for this... or use a real bucket!
 	r := GenerateFilename(in.MimeType, in.Suffix)
-	absolute := GetPathAbsolute(r.Relative)
+	absolute := r.Relative.Absolute()
+	host := r.Relative.Host()
 
-	err = os.MkdirAll(filepath.Dir(absolute), os.ModePerm)
+	err = os.MkdirAll(filepath.Dir(absolute.String()), os.ModePerm)
 	u_error.Handle(err)
 
-	err = os.WriteFile(absolute, *in.Data, os.ModePerm)
+	err = os.WriteFile(absolute.String(), *in.Data, os.ModePerm)
 	u_error.Handle(err)
+
+	fi, err := os.Stat(absolute.String())
 
 	return WriteResult{
-		Absolute: absolute,
-		Relative: r.Relative,
-		Filename: r.Filename,
+		PathHost:     host,
+		PathAbsolute: absolute,
+		PathKey:      r.Relative,
+		PathFilename: r.Filename,
+		Size:         u_byte.Size(fi.Size()),
 	}
 }
 

@@ -17,6 +17,7 @@ services:
     environment:
       GOCACHE: /src/.cache
       GOPATH: /home/user/go
+      NERK_CORE_PATH_ROOT: $PATH_ROOT
       WAIT_HOSTS: nerk-database:5432
     networks:
       - nerk

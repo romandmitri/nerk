@@ -1,6 +1,7 @@
 package net_02
 
 import (
+	"encoding/json"
 	"fmt"
 	"nerk-core/src/common/utility/u_bool"
 	"nerk-core/src/common/utility/u_cli"
@@ -8,14 +9,16 @@ import (
 	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_guid"
 	"nerk-core/src/common/utility/u_int"
+	"nerk-core/src/common/utility/u_json"
 )
 
 const LogicTypeTruth LogicType = "truth"
 
 func LogicRegisterTruth() {
 	LogicRegister(LogicTypeInfo{
-		Type:  LogicTypeTruth,
-		Color: u_color.ColorGreenLight,
+		Type:   LogicTypeTruth,
+		Color:  u_color.ColorGreenLight,
+		Import: LogicTruthImport,
 	})
 }
 
@@ -32,7 +35,7 @@ type LogicTruth struct {
 func (l *LogicTruth) Init(in *Layer) {
 	l.Activator = &ActivatorEmpty{}
 	l.Layer = in
-	weightGenerator := &WeightGeneratorStatic{Value: 1}
+	weightGenerator := &WeightGeneratorStatic{Network: in.Network, Value: 1}
 
 	// Gather input nodes from input layers.
 	inNodes := NodeVector{}
@@ -59,10 +62,39 @@ func (l *LogicTruth) Init(in *Layer) {
 			Activator: l.Activator,
 		}
 		node.ConnectInput(inNodes[y], weightGenerator.New())
+		in.Network.Nodes.Append(node)
 		mX.Append(node)
 	}
 	m.Append(mX)
 	l.Layer.Stack.Append(m)
+}
+
+func LogicTruthImport(inLayer *Layer, exLogic json.RawMessage) Logic {
+	inLogic := u_json.DecodeGeneric[ExportLogicTruth](exLogic)
+	logic := &LogicTruth{
+		InLabels:  inLogic.Labels,
+		Activator: inLogic.Activator.Info().Import(),
+		Layer:     inLayer,
+	}
+	for _, inMatrix := range inLogic.Stack {
+		m := NodeMatrix{}
+		for _, inVector := range inMatrix {
+			mX := NodeVector{}
+			for y, inNode := range inVector {
+				node := &Node{
+					Guid:      inNode.Guid,
+					Label:     logic.InLabels[y],
+					Activator: logic.Activator,
+				}
+				node.ConnectImport(inLayer.Network, inNode)
+				inLayer.Network.Nodes.Append(node)
+				mX.Append(node)
+			}
+			m.Append(mX)
+		}
+		inLayer.Stack.Append(m)
+	}
+	return logic
 }
 
 func (l *LogicTruth) ApplyInstance(in *Instance) {
@@ -80,16 +112,18 @@ func (l *LogicTruth) BackPropagate() {
 	}
 }
 
-func (l *LogicTruth) Export() ExportLogic {
-	return struct {
-		Activator ActivatorType   `json:"activator"`
-		Weights   ExportWeightMap `json:"weights"`
-		Stack     ExportNodeStack `json:"stack"`
-	}{
+type ExportLogicTruth struct {
+	Activator ActivatorType   `json:"activator"`
+	Labels    LabelList       `json:"labels"`
+	Stack     ExportNodeStack `json:"stack"`
+}
+
+func (l *LogicTruth) Export() json.RawMessage {
+	return u_json.Encode(ExportLogicTruth{
 		Activator: l.Activator.Type(),
-		Weights:   l.Layer.Stack.WeightMap().Export(),
+		Labels:    l.InLabels,
 		Stack:     l.Layer.Stack.Export(),
-	}
+	})
 }
 
 func (l *LogicTruth) PrintContent() {
@@ -99,7 +133,7 @@ func (l *LogicTruth) PrintContent() {
 		return
 	}
 	u_cli.PrintLn(fmt.Sprintf("  ↳ NodeVector... edges[%s] shape[%s] output[%s] truth[%s] is[%s]",
-		vector.EdgeCounter().Shape().Cli(),
+		vector.EdgeMap().Shape().Cli(),
 		vector.Shape().Cli(),
 		instance.Result.LabelOutput.Cli(),
 		instance.Result.LabelTruth.Cli(),
@@ -122,7 +156,7 @@ func (l *LogicTruth) PrintContent() {
 func (l *LogicTruth) PrintDetails() string {
 	return fmt.Sprintf("weights[%s] edges[%s] labels[%s]",
 		l.Layer.Stack.WeightMap().Shape().Cli(),
-		l.Layer.Stack.EdgeCounter().Shape().Cli(),
+		l.Layer.Stack.EdgeMap().Shape().Cli(),
 		Shape(u_int.GetHuman(l.InLabels.Length())).Cli(),
 	)
 }
@@ -132,7 +166,7 @@ func (l *LogicTruth) PumlDetails() string {
 edges: %s
 labels: %s`,
 		l.Layer.Stack.WeightMap().Shape().Puml(),
-		l.Layer.Stack.EdgeCounter().Shape().Puml(),
+		l.Layer.Stack.EdgeMap().Shape().Puml(),
 		Shape(u_int.GetHuman(l.InLabels.Length())).Puml(),
 	)
 }

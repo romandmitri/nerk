@@ -14,6 +14,14 @@ func FilterInstructionNew(d int) FilterInstruction {
 	return FilterInstruction{Width: d, Height: d, Stride: d}
 }
 
+func (f FilterInstruction) Export() ExportFilterInstruction {
+	return ExportFilterInstruction{
+		Width:  f.Width,
+		Height: f.Height,
+		Stride: f.Stride,
+	}
+}
+
 func (f FilterInstruction) Shape() Shape {
 	return Shape(fmt.Sprintf("%dx%d +%d(s)", f.Width, f.Height, f.Stride))
 }

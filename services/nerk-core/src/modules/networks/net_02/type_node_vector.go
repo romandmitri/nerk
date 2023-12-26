@@ -8,8 +8,8 @@ func (v *NodeVector) Append(in *Node) {
 	*v = append(*v, in)
 }
 
-func (v NodeVector) EdgeCounter() EdgeCounter {
-	ec := EdgeCounter{}
+func (v NodeVector) EdgeMap() EdgeMap {
+	ec := EdgeMap{}
 	for _, node := range v {
 		for _, edge := range node.Inputs {
 			ec.Append(edge)

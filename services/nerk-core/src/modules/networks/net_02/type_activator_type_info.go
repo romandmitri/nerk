@@ -3,8 +3,9 @@ package net_02
 import "nerk-core/src/common/utility/u_color"
 
 type ActivatorTypeInfo struct {
-	Type  ActivatorType
-	Color u_color.Color
+	Type   ActivatorType
+	Color  u_color.Color
+	Import func() Activator
 }
 
 var activatorTypeInfoMap = make(map[ActivatorType]ActivatorTypeInfo)

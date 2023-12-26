@@ -1,6 +1,7 @@
 package net_02
 
 import (
+	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_guid"
 	"strings"
 )
@@ -19,10 +20,10 @@ func (ll *LayerList) AppendList(inList LayerList) {
 	}
 }
 
-func (ll LayerList) EdgeCounter() EdgeCounter {
-	ec := EdgeCounter{}
+func (ll LayerList) EdgeMap() EdgeMap {
+	ec := EdgeMap{}
 	for _, layer := range ll {
-		ec.Merge(layer.Stack.EdgeCounter())
+		ec.Merge(layer.Stack.EdgeMap())
 	}
 	return ec
 }
@@ -32,7 +33,7 @@ func (ll LayerList) Export() ExportLayerList {
 	for _, layer := range ll {
 		list.Append(&ExportLayer{
 			Guid: layer.Guid,
-			Name: layer.Label,
+			Name: layer.Name,
 
 			LogicType: layer.Logic.Type(),
 			Logic:     layer.Logic.Export(),
@@ -88,10 +89,10 @@ func (ll LayerList) Length() int {
 	return len(ll)
 }
 
-func (ll LayerList) WeightCounter() WeightMap {
-	wc := WeightMap{}
+func (ll LayerList) Print() {
+	u_cli.PrintLn("")
+	u_cli.PrintLn("Layers...")
 	for _, layer := range ll {
-		wc.Merge(layer.Stack.WeightMap())
+		layer.Print()
 	}
-	return wc
 }

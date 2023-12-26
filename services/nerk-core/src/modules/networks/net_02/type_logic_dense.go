@@ -1,18 +1,21 @@
 package net_02
 
 import (
+	"encoding/json"
 	"fmt"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_guid"
+	"nerk-core/src/common/utility/u_json"
 )
 
 const LogicTypeDense LogicType = "dense"
 
 func LogicRegisterDense() {
 	LogicRegister(LogicTypeInfo{
-		Type:  LogicTypeDense,
-		Color: u_color.ColorGreen,
+		Type:   LogicTypeDense,
+		Color:  u_color.ColorGreen,
+		Import: LogicDenseImport,
 	})
 }
 
@@ -31,7 +34,7 @@ type LogicDenseExport struct {
 
 func (l *LogicDense) Init(in *Layer) {
 	l.Layer = in
-	weightGenerator := &WeightGeneratorRange{Min: -.5, Max: +.5}
+	weightGenerator := &WeightGeneratorRange{Network: in.Network, Min: -.5, Max: +.5}
 
 	// Generate node vector (as matrix).
 	m := NodeMatrix{}
@@ -42,6 +45,7 @@ func (l *LogicDense) Init(in *Layer) {
 			Label:     LabelNewPixel(0, y),
 			Activator: l.InActivator,
 		}
+		in.Network.Nodes.Append(node)
 		mX.Append(node)
 	}
 	m.Append(mX)
@@ -50,12 +54,8 @@ func (l *LogicDense) Init(in *Layer) {
 	// Connect to every node in every input layer.
 	vector := l.Layer.Stack[0][0]
 	for _, node := range vector {
-		nodeBias := &Node{
-			Guid:      u_guid.NewShort(),
-			Label:     "bias",
-			Activator: l.InActivator,
-			Value:     1,
-		}
+		nodeBias := NodeBias()
+		in.Network.Nodes.Append(nodeBias)
 		node.ConnectInput(nodeBias, weightGenerator.New())
 		for _, inLayer := range l.Layer.Inputs {
 			for _, inMatrix := range inLayer.Stack {
@@ -67,6 +67,30 @@ func (l *LogicDense) Init(in *Layer) {
 			}
 		}
 	}
+}
+
+func LogicDenseImport(inLayer *Layer, exLogic json.RawMessage) Logic {
+	inLogic := u_json.DecodeGeneric[ExportLogicDense](exLogic)
+	logic := &LogicDense{
+		InActivator: inLogic.Activator.Info().Import(),
+		Layer:       inLayer,
+	}
+
+	m := NodeMatrix{}
+	mX := NodeVector{}
+	for _, inNode := range inLogic.Stack[0][0] {
+		node := &Node{
+			Guid:      inNode.Guid,
+			Activator: logic.InActivator,
+		}
+		node.ConnectImport(inLayer.Network, inNode)
+		inLayer.Network.Nodes.Append(node)
+		mX.Append(node)
+	}
+	m.Append(mX)
+	inLayer.Stack.Append(m)
+
+	return logic
 }
 
 func (l *LogicDense) ApplyInstance(in *Instance) {
@@ -103,22 +127,22 @@ func (l *LogicDense) BackPropagate() {
 	}
 }
 
-func (l *LogicDense) Export() ExportLogic {
-	return struct {
-		Activator ActivatorType   `json:"activator"`
-		Weights   ExportWeightMap `json:"weights"`
-		Stack     ExportNodeStack `json:"stack"`
-	}{
+type ExportLogicDense struct {
+	Activator ActivatorType   `json:"activator"`
+	Stack     ExportNodeStack `json:"stack"`
+}
+
+func (l *LogicDense) Export() json.RawMessage {
+	return u_json.Encode(ExportLogicDense{
 		Activator: l.InActivator.Type(),
-		Weights:   l.Layer.Stack.WeightMap().Export(),
 		Stack:     l.Layer.Stack.Export(),
-	}
+	})
 }
 
 func (l *LogicDense) PrintContent() {
 	vector := l.Layer.Stack[0][0]
 	u_cli.PrintLn(fmt.Sprintf("  ↳ NodeVector... edges[%s] shape[%s]",
-		vector.EdgeCounter().Shape().Cli(),
+		vector.EdgeMap().Shape().Cli(),
 		vector.Shape().Cli(),
 	))
 	vMax := vector.Length()
@@ -138,7 +162,7 @@ func (l *LogicDense) PrintDetails() string {
 	return fmt.Sprintf("weights[%s] activator[%s] edges[%s] output[%s]",
 		l.Layer.Stack.WeightMap().Shape().Cli(),
 		l.InActivator.Type().Cli(),
-		l.Layer.Stack.EdgeCounter().Shape().Cli(),
+		l.Layer.Stack.EdgeMap().Shape().Cli(),
 		l.Layer.Stack.Shape().Cli(),
 	)
 }
@@ -150,7 +174,7 @@ edges: %s
 output: %s`,
 		l.Layer.Stack.WeightMap().Shape().Puml(),
 		l.InActivator.Type().Puml(),
-		l.Layer.Stack.EdgeCounter().Shape().Puml(),
+		l.Layer.Stack.EdgeMap().Shape().Puml(),
 		l.Layer.Stack.Shape().Puml(),
 	)
 }

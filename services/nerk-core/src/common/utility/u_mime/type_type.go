@@ -44,8 +44,8 @@ func (mt MimeType) ColorCli() string {
 }
 
 // GetExtension returns Extension (ie: "json") for MimeType
-func (mt MimeType) GetExtension() string {
-	return string(mt.GetInfo().Extension)
+func (mt MimeType) GetExtension() FileExtension {
+	return mt.GetInfo().Extension
 }
 
 func (mt MimeType) GetInfo() MimeTypeInfo {

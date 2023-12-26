@@ -38,7 +38,11 @@ type values struct {
 	LogIsSync     bool
 	LogVerbosity  string
 
-	// Url., ie: "http://localhost"
-	UrlBase    string
+	// Path.
+	PathRoot     string // ie: "/src/romandmitri/nerk"
+	PathRootCore string // ie: "/src/romandmitri/nerk/services/nerk-core"
+
+	// Url.
+	UrlBase    string // ie: "http://localhost"
 	UrlDiagram string
 }

@@ -16,6 +16,14 @@ func (s WeightStack) Depth() int {
 	return len(s)
 }
 
+func (s WeightStack) Export() ExportWeightStack {
+	stack := ExportWeightStack{}
+	for _, matrix := range s {
+		stack.Append(matrix.Export())
+	}
+	return stack
+}
+
 func (s WeightStack) Height() int {
 	if s.Depth() == 0 {
 		return 0

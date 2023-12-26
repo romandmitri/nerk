@@ -18,6 +18,12 @@ func NetworkResultNew() *NetworkResult {
 	}
 }
 
+func (r *NetworkResult) Export() ExportNetworkResult {
+	return ExportNetworkResult{
+		Test: r.Test.Percentage(),
+	}
+}
+
 func (r *NetworkResult) Tested(in *Instance) {
 	r.Test.TotalIncrement()
 	if in.Result.IsCorrect {

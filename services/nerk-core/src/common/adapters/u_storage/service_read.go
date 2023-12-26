@@ -5,9 +5,9 @@ import (
 	"os"
 )
 
-func Read(filename string) []byte {
-	path := GetPathAbsolute(filename)
-	data, err := os.ReadFile(path)
+func Read(key Key) []byte {
+	path := key.Absolute()
+	data, err := os.ReadFile(path.String())
 	u_error.Handle(err)
 	return data
 }

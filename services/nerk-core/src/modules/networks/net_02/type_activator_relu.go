@@ -12,6 +12,9 @@ func ActivatorRegisterRelu() {
 	ActivatorRegister(ActivatorTypeInfo{
 		Type:  ActivatorTypeRelu,
 		Color: u_color.ColorGreen,
+		Import: func() Activator {
+			return &ActivatorRelu{}
+		},
 	})
 }
 

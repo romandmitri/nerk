@@ -1,15 +1,15 @@
 package u_storage
 
 import (
-	"nerk-core/src/common/config"
+	"fmt"
 	"nerk-core/src/common/utility/u_guid"
 	"nerk-core/src/common/utility/u_mime"
 	"time"
 )
 
 type GenerateFilenameResult struct {
-	Relative string // ie: "2023/05/08/abc.png"
-	Filename string // ie: "abc.png"
+	Relative Key      // ie: "2023/05/08/abc.png"
+	Filename Filename // ie: "abc.png"
 }
 
 func GenerateFilename(mimeType u_mime.MimeType, suffix string) GenerateFilenameResult {
@@ -17,8 +17,8 @@ func GenerateFilename(mimeType u_mime.MimeType, suffix string) GenerateFilenameR
 	filename := u_guid.New().String() + suffix
 	extension := mimeType.GetExtension()
 	return GenerateFilenameResult{
-		Relative: folder + "/" + filename + "." + extension,
-		Filename: filename + "." + extension,
+		Relative: Key(fmt.Sprintf("%s/%s.%s", folder, filename, extension)),
+		Filename: Filename(fmt.Sprintf("%s.%s", filename, extension)),
 	}
 }
 
@@ -27,8 +27,4 @@ func GenerateFolder() string {
 	//folder := time.Now().Format("2006/01/02")
 	folder := time.Now().Format("2006/01")
 	return folder
-}
-
-func GetPathAbsolute(filename string) string {
-	return config.V.AppRoot + "/data" + "/" + filename
 }

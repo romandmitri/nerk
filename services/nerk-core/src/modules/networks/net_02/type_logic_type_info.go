@@ -1,10 +1,14 @@
 package net_02
 
-import "nerk-core/src/common/utility/u_color"
+import (
+	"encoding/json"
+	"nerk-core/src/common/utility/u_color"
+)
 
 type LogicTypeInfo struct {
-	Type  LogicType
-	Color u_color.Color
+	Type   LogicType
+	Color  u_color.Color
+	Import func(*Layer, json.RawMessage) Logic
 }
 
 var logicTypeInfoMap = make(map[LogicType]LogicTypeInfo)

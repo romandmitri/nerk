@@ -24,6 +24,14 @@ func (m *WeightMatrix) Append(in WeightVector) {
 	*m = append(*m, in)
 }
 
+func (m WeightMatrix) Export() ExportWeightMatrix {
+	matrix := ExportWeightMatrix{}
+	for _, vector := range m {
+		matrix.Append(vector.Export())
+	}
+	return matrix
+}
+
 func (m WeightMatrix) Height() int {
 	if m.Width() == 0 {
 		return 0

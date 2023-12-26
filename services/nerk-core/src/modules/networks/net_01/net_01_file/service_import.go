@@ -11,7 +11,7 @@ type ImportInstruction struct {
 	Ctx u_ctx.Interface
 
 	Network      *net_01_type.Network
-	PathRelative string
+	PathRelative u_storage.Key
 }
 
 type ImportResult struct {

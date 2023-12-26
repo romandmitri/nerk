@@ -6,13 +6,17 @@ import (
 )
 
 type WeightGeneratorRange struct {
+	Network *Network
+
 	Min float64
 	Max float64
 }
 
 func (g *WeightGeneratorRange) New() *Weight {
-	return &Weight{
+	w := &Weight{
 		Guid:  u_guid.NewShort(),
 		Value: Value(u_float.RandomMinMax(g.Min, g.Max)),
 	}
+	g.Network.Weights.Append(w)
+	return w
 }

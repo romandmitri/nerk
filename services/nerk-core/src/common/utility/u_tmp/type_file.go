@@ -1,6 +1,7 @@
 package u_tmp
 
 import (
+	"fmt"
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_guid"
@@ -26,8 +27,8 @@ func FileNew(mimeType u_mime.MimeType) File {
 
 	f := File{
 		MimeType:     mimeType,
-		PathAbsolute: config.V.AppTmp + "/" + folder + "/" + filename + "." + extension,
-		PathFilename: filename + "." + extension,
+		PathAbsolute: fmt.Sprintf("%s/%s/%s.%s", config.V.AppTmp, folder, filename, extension),
+		PathFilename: filename + "." + extension.String(),
 	}
 
 	err := os.MkdirAll(filepath.Dir(f.PathAbsolute), os.ModePerm)

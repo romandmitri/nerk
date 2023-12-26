@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"nerk-core/src/common/adapters/u_storage"
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
@@ -177,7 +178,7 @@ func (r *Runner) GenerateNetworkLayers() {
 	r.Network.Layers.CliPrint()
 }
 
-func (r *Runner) ImportNetworkFile(path string) {
+func (r *Runner) ImportNetworkFile(path u_storage.Key) {
 	u_cli.PrintLn("")
 	u_cli.Print("Layers, import...")
 
@@ -295,6 +296,6 @@ func (r *Runner) ExportFile() {
 	})
 	u_cli.PrintEndOk()
 	u_cli.PrintLn(fmt.Sprintf("↳ File... path[%s]",
-		u_color.CliGreen(r.ExportResult.File.Absolute),
+		u_color.CliGreen(r.ExportResult.File.PathAbsolute.String()),
 	))
 }
