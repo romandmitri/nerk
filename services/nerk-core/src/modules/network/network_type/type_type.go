@@ -13,9 +13,9 @@ func (t Type) Info() TypeInfo {
 		return info
 	}
 	return TypeInfo{
-		Type:    t,
-		Color:   u_color.ColorGrey,
-		Execute: nil,
+		Type:   t,
+		Color:  u_color.ColorGrey,
+		Runner: nil,
 	}
 }
 

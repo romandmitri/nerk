@@ -1,8 +1,8 @@
 package network
 
 import (
-	"nerk-core/src/modules/networks/net_01"
-	"nerk-core/src/modules/networks/net_02"
+	"nerk-core/src/modules/networks/mnist_01"
+	"nerk-core/src/modules/networks/mnist_02"
 )
 
 func init() {
@@ -10,6 +10,6 @@ func init() {
 }
 
 func registerTypes() {
-	net_01.Register()
-	net_02.Register()
+	mnist_01.Register()
+	mnist_02.Register()
 }

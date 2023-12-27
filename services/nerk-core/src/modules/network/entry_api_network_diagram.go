@@ -5,15 +5,14 @@ import (
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_ctx/u_ctxtype_api"
 	"nerk-core/src/common/utility/u_lang"
-	"nerk-core/src/modules/networks/net_02"
+	"nerk-core/src/modules/networks/mnist_02"
 )
 
 func ApiNetworkDiagram(ctx *u_ctxtype_api.Context) {
 
-	// TODO: reidenzon - Make this abstract via [network_type.Type] value.
-	n := net_02.NetworkNew(net_02.NetworkInstruction{
-		Ctx: ctx,
-	})
+	runnerType := mnist_02.Type
+	runnerInfo := runnerType.Info()
+	runner := runnerInfo.Runner(ctx)
 
 	out := u_lang.Translated(`@startuml
 title "Network\n{copyright}"
@@ -23,7 +22,7 @@ title "Network\n{copyright}"
 @enduml
 `).With(u_lang.Keys{
 		"copyright": config.Copyright(),
-		"diagram":   n.PumlDiagram(),
+		"diagram":   runner.PumlDiagram(),
 	})
 
 	svg := u_puml.Convert(ctx, out)

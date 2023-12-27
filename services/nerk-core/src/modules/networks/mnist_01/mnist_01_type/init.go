@@ -1,0 +1,1 @@
+package mnist_01_type

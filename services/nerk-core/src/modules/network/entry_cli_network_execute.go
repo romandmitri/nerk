@@ -25,7 +25,6 @@ func CliNetworkExecute(ctx *u_ctxtype_cli.Context) {
 	u_cli.PrintLn("Executing...")
 
 	runnerInfo := runnerType.Info()
-	runnerInfo.Execute(network_type.RunnerInstruction{
-		Ctx: ctx,
-	})
+	runner := runnerInfo.Runner(ctx)
+	runner.Execute()
 }

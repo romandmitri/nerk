@@ -1,11 +1,14 @@
 package network_type
 
-import "nerk-core/src/common/utility/u_color"
+import (
+	"nerk-core/src/common/utility/u_color"
+	"nerk-core/src/common/utility/u_ctx"
+)
 
 type TypeInfo struct {
-	Type    Type
-	Color   u_color.Color
-	Execute func(RunnerInstruction)
+	Type   Type
+	Color  u_color.Color
+	Runner func(u_ctx.Interface) Runner
 }
 
 var typeInfoMap = make(map[Type]TypeInfo)

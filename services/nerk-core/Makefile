@@ -14,7 +14,7 @@ nerk-core-local-logs:
 	@ docker logs -f --tail=10 ${CORE_CONTAINER}
 
 nerk-core-local-run:
-	@ docker exec -it ${CORE_CONTAINER} /src/main cli network-execute --network=net_02
+	@ docker exec -it ${CORE_CONTAINER} /src/main cli network-execute --network=mnist_02
 
 nerk-core-local-test-unit:
 	@ docker exec -it ${CORE_CONTAINER} scripts/local-test-unit.sh --directory=${CORE_DIRECTORY} --package=$(package)
