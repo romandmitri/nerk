@@ -1,0 +1,44 @@
+// https://www.typescriptlang.org/tsconfig
+{
+	"compilerOptions": {
+		"allowJs": true,
+		"allowSyntheticDefaultImports": true,
+		"alwaysStrict": true,
+		"baseUrl": ".",
+		"esModuleInterop": true,
+		"experimentalDecorators": true,
+		"forceConsistentCasingInFileNames": true,
+		"isolatedModules": true,
+		"jsx": "react-jsx",
+		"lib": [
+			"es2020",
+			"dom",
+			"dom.iterable"
+		],
+		"module": "es2020",
+		"moduleResolution": "node",
+		"noImplicitAny": true,
+		// stream-chat, stream-chat-react failing :( ...and unable to control node_modules separately!
+		// "noImplicitReturns": true,
+		"noImplicitThis": true,
+		"noUnusedLocals": false,
+		"outDir": "./dist/",
+		"paths": {
+			"@/src/*": [
+				"src/*"
+			]
+		},
+		"resolveJsonModule": true,
+		"sourceMap": true,
+		"strictNullChecks": true,
+		"target": "es6"
+		// https://www.typescriptlang.org/tsconfig/#types
+		// "types": ["node"]
+	},
+	"exclude": [
+		"node_modules"
+	],
+	"include": [
+		"src/**/*"
+	]
+}

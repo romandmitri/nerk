@@ -5,14 +5,19 @@ import (
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_ctx/u_ctxtype_api"
 	"nerk-core/src/common/utility/u_lang"
-	"nerk-core/src/modules/networks/mnist_02"
+	"nerk-core/src/modules/network/network_type"
 )
 
 func ApiNetworkDiagram(ctx *u_ctxtype_api.Context) {
 
-	runnerType := mnist_02.Type
-	runnerInfo := runnerType.Info()
-	runner := runnerInfo.Runner(ctx)
+	inType := ctx.RequestValueString("runner")
+	if inType == nil {
+		ctx.Fail("Missing [runner] key!")
+		return
+	}
+
+	runnerType := network_type.RunnerType(*inType)
+	runner := Runner(ctx, runnerType)
 
 	out := u_lang.Translated(`@startuml
 title "Network\n{copyright}"

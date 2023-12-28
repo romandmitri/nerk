@@ -6,12 +6,12 @@ import (
 )
 
 type TypeInfo struct {
-	Type   Type
+	Type   RunnerType
 	Color  u_color.Color
 	Runner func(u_ctx.Interface) Runner
 }
 
-var typeInfoMap = make(map[Type]TypeInfo)
+var typeInfoMap = make(map[RunnerType]TypeInfo)
 
 func RunnerRegister(info TypeInfo) {
 	typeInfoMap[info.Type] = info

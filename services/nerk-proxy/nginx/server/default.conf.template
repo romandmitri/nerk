@@ -27,8 +27,8 @@ server {
 
 	root /var/www/html;
 	index index.html;
-#
-# 	location / {
-# 		proxy_pass http://$ip:401$uri?$args;
-# 	}
+
+	location / {
+		proxy_pass http://$ip:401$uri?$args;
+	}
 }

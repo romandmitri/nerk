@@ -2,13 +2,13 @@ package network_type
 
 import "nerk-core/src/common/utility/u_color"
 
-type Type string
+type RunnerType string
 
-func (t Type) Cli() string {
+func (t RunnerType) Cli() string {
 	return u_color.CliColor(t.Info().Color, t.String())
 }
 
-func (t Type) Info() TypeInfo {
+func (t RunnerType) Info() TypeInfo {
 	if info, ok := typeInfoMap[t]; ok {
 		return info
 	}
@@ -19,11 +19,15 @@ func (t Type) Info() TypeInfo {
 	}
 }
 
-func (t Type) IsValid() bool {
+func (t RunnerType) IsValid() bool {
 	_, ok := typeInfoMap[t]
 	return ok
 }
 
-func (t Type) String() string {
+func (t RunnerType) Puml() string {
+	return u_color.PumlColor(t.Info().Color, t.String())
+}
+
+func (t RunnerType) String() string {
 	return string(t)
 }

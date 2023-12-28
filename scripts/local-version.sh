@@ -63,10 +63,10 @@ echo "↳ $(green "file://${PATH_ROOT}/services/nerk-core/src/common/config/serv
 #log_script_event "nerk-dash"
 #sed -i "0,/version.*/{s//version\": \"${VERSION}\",/}" "${PATH_ROOT}/services/nerk-dash/package.json"
 #echo "↳ $(green "file://${PATH_ROOT}/services/nerk-dash/package.json")"
-#
-#log_script_event "nerk-web"
-#sed -i "0,/version.*/{s//version\": \"${VERSION}\",/}" "${PATH_ROOT}/services/nerk-web/package.json"
-#echo "↳ $(green "file://${PATH_ROOT}/services/nerk-web/package.json")"
+
+log_script_event "nerk-web"
+sed -i "0,/version.*/{s//version\": \"${VERSION}\",/}" "${PATH_ROOT}/services/nerk-web/package.json"
+echo "↳ $(green "file://${PATH_ROOT}/services/nerk-web/package.json")"
 #echo "↳ $(yellow "file://${PATH_ROOT}/services/nerk-web/src/modules/info/layout/release/ReleaseList.tsx")"
 
 log_script_end "$0"

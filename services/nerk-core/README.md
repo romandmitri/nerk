@@ -29,6 +29,6 @@ Example commands:
 
 ```
 make nerk-core-local-bash
-/src/main cli network-execute --network=net_01 --isTrain=true
-/src/main cli network-execute --network=net_01 --isTest=true
+/src/main cli network-execute --runner=mnist_v1 --isTrain=true
+/src/main cli network-execute --runner=mnist_v1 --isTest=true
 ```

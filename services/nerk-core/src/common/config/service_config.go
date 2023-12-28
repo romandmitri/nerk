@@ -30,8 +30,8 @@ func Load() {
 	V.DatabaseUser = initString("NERK_CORE_DATABASE_USER", "postgres")
 
 	// Debug.
-	V.DebugIsDatabaseExplain = initBool("YARDIE_CORE_DEBUG_IS_DATABASE_EXPLAIN", false)
-	V.DebugIsResponseIndent = initBool("YARDIE_CORE_DEBUG_IS_RESPONSE_INDENT", false)
+	V.DebugIsDatabaseExplain = initBool("NERK_CORE_DEBUG_IS_DATABASE_EXPLAIN", false)
+	V.DebugIsResponseIndent = initBool("NERK_CORE_DEBUG_IS_RESPONSE_INDENT", false)
 
 	// Host.
 	V.Hostname = initString("HOSTNAME", "nerk-core")

@@ -155,6 +155,35 @@ services:
         target: /var/www/html
     working_dir: /var/www/html
 
+  nerk-web:
+    build:
+      context: ../services/nerk-web
+      dockerfile: Dockerfile.local
+      #    command: tail -f /dev/null
+    command: yarn local-serve
+    #command: scripts/server-serve.sh
+    container_name: nerk-web
+    depends_on:
+      - nerk-database
+      - nerk-database-migrate
+    env_file:
+      - common/secrets/nerk-secrets.env
+    networks:
+      - nerk
+    ports:
+      - target: 80
+        published: 401
+    volumes:
+      - type: bind
+        consistency: consistent
+        source: ../services/nerk-web
+        target: /src
+      - type: bind
+        consistency: consistent
+        source: ../scripts/common
+        target: /src/scripts/common
+    working_dir: /src
+
 networks:
   nerk:
     name: nerk

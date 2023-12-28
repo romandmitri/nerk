@@ -1,8 +1,9 @@
 package network
 
 import (
-	"nerk-core/src/modules/networks/mnist_01"
-	"nerk-core/src/modules/networks/mnist_02"
+	"nerk-core/src/modules/runners/cifar10_v1"
+	"nerk-core/src/modules/runners/mnist_v1"
+	"nerk-core/src/modules/runners/mnist_v2"
 )
 
 func init() {
@@ -10,6 +11,7 @@ func init() {
 }
 
 func registerTypes() {
-	mnist_01.Register()
-	mnist_02.Register()
+	cifar10_v1.Register()
+	mnist_v1.Register()
+	mnist_v2.Register()
 }

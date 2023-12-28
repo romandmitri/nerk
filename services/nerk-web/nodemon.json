@@ -1,0 +1,8 @@
+{
+	"watch": [
+		"server/server"
+	],
+	"ext": ".ts,.tsx,.js",
+	"ignore": [],
+	"exec": "node server/server/index.tsx"
+}
