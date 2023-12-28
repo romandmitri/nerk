@@ -78,8 +78,10 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 		Guid: u_guid.NewShort(),
 
 		Labels: labelList,
+
 		//Builder: &Builder01{},
-		Builder: &Builder02{},
+		//Builder: &Builder02{},
+		Builder: &Builder03{},
 
 		//IsInstancePrint: true,
 		//IsInstanceEnter: true,

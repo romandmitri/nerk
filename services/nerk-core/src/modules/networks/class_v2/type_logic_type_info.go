@@ -22,6 +22,7 @@ func init() {
 	LogicRegisterDense()
 	LogicRegisterEmpty()
 	LogicRegisterInputImage()
+	LogicRegisterPoolGlobalAverage()
 	LogicRegisterPoolMax()
 	LogicRegisterTruth()
 }

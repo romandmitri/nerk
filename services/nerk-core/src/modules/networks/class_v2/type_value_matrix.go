@@ -10,6 +10,10 @@ func ValueMatrixNew(width int, height int) ValueMatrix {
 	return m
 }
 
+func (m *ValueMatrix) Append(in ValueVector) {
+	*m = append(*m, in)
+}
+
 func (m ValueMatrix) Height() int {
 	if m.Width() == 0 {
 		return 0

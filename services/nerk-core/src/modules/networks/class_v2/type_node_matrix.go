@@ -14,6 +14,7 @@ func (m *NodeMatrix) Append(in NodeVector) {
 	*m = append(*m, in)
 }
 
+// Deprecated: TODO: reidenzon - Benchmarks show nested loops are faster in NodeStack.ApplyValues method.
 func (m NodeMatrix) ApplyValues(in ValueMatrix, padding int) {
 	for x, yList := range in {
 		for y, value := range yList {

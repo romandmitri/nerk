@@ -9,6 +9,20 @@ import (
 
 type NodeStack []NodeMatrix
 
+func NodeStackNew(depth, width, height int) NodeStack {
+	stack := make(NodeStack, depth)
+	for d := 0; d < depth; d++ {
+		stack[d] = make(NodeMatrix, width)
+		for x := 0; x < width; x++ {
+			stack[d][x] = make(NodeVector, height)
+			for y := 0; y < height; y++ {
+				stack[d][x][y] = &Node{}
+			}
+		}
+	}
+	return stack
+}
+
 func (s *NodeStack) Append(in NodeMatrix) {
 	*s = append(*s, in)
 }
@@ -19,7 +33,11 @@ func (s NodeStack) ApplyValues(in ValueStack, padding int) {
 		u_error.Throw(fmt.Sprintf("NodeStack depth [%d] is NOT ValueStack depth [%d]", dMax, in.Depth()))
 	}
 	for d := 0; d < dMax; d++ {
-		s[d].ApplyValues(in[d], padding)
+		for x, yList := range in[d] {
+			for y, value := range yList {
+				s[d][x+padding][y+padding].Value = value
+			}
+		}
 	}
 }
 

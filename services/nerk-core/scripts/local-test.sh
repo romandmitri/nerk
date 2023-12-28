@@ -46,20 +46,6 @@ go tool cover -html="${PROFILE_OUT}" -o="${PROFILE_HTML}"
 log_script_event "...done!"
 echo "Profile: $(yellow "file://${DIRECTORY}/tmp/coverprofile.html")"
 
-# ================== BENCHMARKS ===============================
-
-# TODO: reidenzon - Run benchmarks for packages only?!
-
-if [ -n "${PACKAGE}" ]; then
-
-	# Taking a nap to allow for [CTRL]+[C] if only needing test results.
-    sleep 1s
-
-	log_script_event "Benchmarks..."
-	PACKAGE_PATH="nerk-core/src/${PACKAGE}/..."
-	go test "${PACKAGE_PATH}" -cover -coverprofile="${PROFILE_OUT}" -v -bench=.
-fi
-
 # ================== END ===============================
 
 log_script_end "$0"

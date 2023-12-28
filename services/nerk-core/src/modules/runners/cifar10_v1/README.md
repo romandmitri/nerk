@@ -7,3 +7,7 @@
 ## References
 
 * https://paperswithcode.com/sota/image-classification-on-cifar-10
+* https://www.researchgate.net/figure/CNN-architecture-for-CIFAR-10-SVHN-The-network-consists-of-three-convolution-layers-with_fig3_353568132
+* https://paperswithcode.com/method/global-average-pooling
+* https://www.kdnuggets.com/diving-into-the-pool-unraveling-the-magic-of-cnn-pooling-layers
+* https://home.agh.edu.pl/~vlsi/AI/backp_t_en/backprop.html

@@ -67,5 +67,5 @@ func (w Weight) PrintPixel() {
 
 func (w Weight) String(d int) string {
 	format := fmt.Sprintf("%%.%df", d)
-	return fmt.Sprintf(format, w)
+	return fmt.Sprintf(format, w.Value)
 }
