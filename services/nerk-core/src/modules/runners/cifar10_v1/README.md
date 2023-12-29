@@ -12,3 +12,4 @@
 * https://www.kdnuggets.com/diving-into-the-pool-unraveling-the-magic-of-cnn-pooling-layers
 * https://home.agh.edu.pl/~vlsi/AI/backp_t_en/backprop.html
 * https://medium.com/analytics-vidhya/backpropagation-for-dummies-e069410fa585
+* https://medium.com/advanced-deep-learning/cnn-operation-with-2-kernels-resulting-in-2-feature-mapsunderstanding-the-convolutional-filter-c4aad26cf32

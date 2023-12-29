@@ -27,7 +27,7 @@ func (w *Weight) Add(in Value) {
 
 	// Alternate.
 	if w.Value >= 1 || w.Value <= -1 {
-		w.Value *= .98
+		w.Value *= .5
 	}
 }
 

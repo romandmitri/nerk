@@ -202,7 +202,7 @@ func (l *LogicConvolution) Export() json.RawMessage {
 }
 
 func (l *LogicConvolution) PrintContent() {
-	//l.Filters.Print()
+	l.Filters.Print()
 	l.Layer.Stack.Print()
 }
 

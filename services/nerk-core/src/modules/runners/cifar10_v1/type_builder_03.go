@@ -23,13 +23,13 @@ func (b *Builder03) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 		InstanceListTest:  class_v2.InstanceList{},
 		Nodes:             class_v2.NodeMap{},
 		Weights:           class_v2.WeightMap{},
-		Learner:           &class_v2.Learner{Rate: 0.02, Decay: .98},
+		Learner:           &class_v2.Learner{Rate: 0.012, Decay: .98},
 		Losser:            &class_v2.LosserL2{},
 	}
 
 	n.LayerInput = class_v2.LayerNew(n, "Input", class_v2.LayerNewInstruction{
 		Logic: &class_v2.LogicInputImage{
-			In: class_v2.LogicInputImageInstruction{Depth: 3, Width: 32, Height: 32, Padding: 0},
+			In: class_v2.LogicInputImageInstruction{Depth: 3, Width: 32, Height: 32, Padding: 2},
 		},
 	})
 
@@ -37,53 +37,37 @@ func (b *Builder03) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 		Inputs: n.LayersLast(),
 		Logic: &class_v2.LogicConvolution{
 			In: class_v2.LogicConvolutionInstruction{
-				Activator: &class_v2.ActivatorRelu{},
-				Filters:   8,
-				Filter:    class_v2.FilterInstruction{Width: 3, Height: 3, Stride: 1},
-			},
-		},
-	})
-
-	class_v2.LayerNew(n, "Pool", class_v2.LayerNewInstruction{
-		Inputs: n.LayersLast(),
-		Logic: &class_v2.LogicPoolMax{
-			InFilter: class_v2.FilterInstructionNew(2),
-		},
-	})
-
-	class_v2.LayerNew(n, "Convolution", class_v2.LayerNewInstruction{
-		Inputs: n.LayersLast(),
-		Logic: &class_v2.LogicConvolution{
-			In: class_v2.LogicConvolutionInstruction{
-				Activator: &class_v2.ActivatorRelu{},
-				Filters:   8,
-				Filter:    class_v2.FilterInstruction{Width: 3, Height: 3, Stride: 1},
-			},
-		},
-	})
-
-	class_v2.LayerNew(n, "Pool", class_v2.LayerNewInstruction{
-		Inputs: n.LayersLast(),
-		Logic: &class_v2.LogicPoolMax{
-			InFilter: class_v2.FilterInstructionNew(2),
-		},
-	})
-
-	class_v2.LayerNew(n, "Convolution", class_v2.LayerNewInstruction{
-		Inputs: n.LayersLast(),
-		Logic: &class_v2.LogicConvolution{
-			In: class_v2.LogicConvolutionInstruction{
-				Activator: &class_v2.ActivatorRelu{},
+				Activator: &class_v2.ActivatorSigmoid{},
 				Filters:   16,
 				Filter:    class_v2.FilterInstruction{Width: 3, Height: 3, Stride: 1},
 			},
 		},
 	})
 
-	//class_v2.LayerNew(n, "Pool", class_v2.LayerNewInstruction{
-	//	Inputs: n.LayersLast(),
-	//	Logic:  &class_v2.LogicPoolAverageGlobal{},
-	//})
+	class_v2.LayerNew(n, "Pool (Max)", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicPoolMax{
+			InFilter: class_v2.FilterInstructionNew(2),
+		},
+	})
+
+	class_v2.LayerNew(n, "Convolution", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicConvolution{
+			In: class_v2.LogicConvolutionInstruction{
+				Activator: &class_v2.ActivatorSigmoid{},
+				Filters:   32,
+				Filter:    class_v2.FilterInstruction{Width: 3, Height: 3, Stride: 1},
+			},
+		},
+	})
+
+	class_v2.LayerNew(n, "Pool (Max)", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicPoolMax{
+			InFilter: class_v2.FilterInstructionNew(2),
+		},
+	})
 
 	class_v2.LayerNew(n, "Dense", class_v2.LayerNewInstruction{
 		Inputs: n.LayersLast(),

@@ -2,12 +2,26 @@ package dev
 
 import (
 	"nerk-core/src/common/utility/u_ctx/u_ctxtype_cli"
+	"nerk-core/src/common/utility/u_thread"
 	"nerk-core/src/modules/networks/class_v2"
 )
 
 func CliDevRun(ctx *u_ctxtype_cli.Context) {
 	// TODO: reidenzon - Do something!
+	cliDevRunThreadManager(ctx)
+	//cliDevRunWeightAdd(ctx)
+}
 
+func cliDevRunThreadManager(ctx *u_ctxtype_cli.Context) {
+	m := u_thread.ManagerNew(ctx, 4)
+	for i := 0; i < 16; i++ {
+		m.Task(u_thread.TaskHeavyNew())
+	}
+	m.Wait()
+	m.Close()
+}
+
+func cliDevRunWeightAdd(ctx *u_ctxtype_cli.Context) {
 	w1 := class_v2.Value(-1)
 	w2 := class_v2.Value(+1)
 

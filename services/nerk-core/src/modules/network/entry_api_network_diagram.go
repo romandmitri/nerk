@@ -19,8 +19,12 @@ func ApiNetworkDiagram(ctx *u_ctxtype_api.Context) {
 	runnerType := network_type.RunnerType(*inType)
 	runner := Runner(ctx, runnerType)
 
+	// language=PUML
 	out := u_lang.Translated(`@startuml
 title "Network\n{copyright}"
+
+skinparam monochrome reverse
+
 
 {diagram}
 
