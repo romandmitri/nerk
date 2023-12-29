@@ -13,7 +13,6 @@ func ThreadNew(manager *Manager) *Thread {
 			case <-manager.chQuit:
 				return
 			case task := <-manager.chTask:
-				manager.wg.Add(1)
 				task.Execute()
 				manager.wg.Done()
 			}

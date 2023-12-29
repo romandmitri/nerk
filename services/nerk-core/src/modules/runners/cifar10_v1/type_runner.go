@@ -99,8 +99,8 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 }
 
 func (r *Runner) Execute() {
-	r.RunTrain()
-	//r.RunTest()
+	//r.RunTrain()
+	r.RunTest()
 }
 
 func (r *Runner) RunTrain() {
@@ -252,10 +252,10 @@ func (r *Runner) TestNetwork() {
 		network.ApplyInstance(instance)
 		network.Result.Tested(instance)
 
-		if !instance.Result.IsCorrect {
-			network.LayerInput.Print()
-			instance.Result.Print()
-		}
+		//if !instance.Result.IsCorrect {
+		//	network.LayerInput.Print()
+		//	instance.Result.Print()
+		//}
 	}
 
 	network.Print()

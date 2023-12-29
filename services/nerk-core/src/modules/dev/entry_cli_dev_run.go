@@ -15,7 +15,7 @@ func CliDevRun(ctx *u_ctxtype_cli.Context) {
 func cliDevRunThreadManager(ctx *u_ctxtype_cli.Context) {
 	m := u_thread.ManagerNew(ctx, 4)
 	for i := 0; i < 16; i++ {
-		m.Task(u_thread.TaskHeavyNew())
+		m.Execute(u_thread.TaskHeavyNew())
 	}
 	m.Wait()
 	m.Close()

@@ -3,6 +3,7 @@ package class_v2
 import (
 	"fmt"
 	"nerk-core/src/common/adapters/u_puml"
+	"nerk-core/src/common/utility/u_bool"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_guid"
@@ -19,6 +20,8 @@ type Layer struct {
 	// Deprecated: TODO: reidenzon - Move Stack into Logic if NOT all Layer(s) need it.
 	Stack NodeStack
 
+	IsThread bool
+
 	InstanceApply      *Instance
 	InstanceBackDelta  *Instance
 	InstanceBackWeight *Instance
@@ -28,18 +31,20 @@ type Layer struct {
 }
 
 type LayerNewInstruction struct {
-	Inputs LayerList
-	Logic  Logic
+	Inputs   LayerList
+	IsThread bool
+	Logic    Logic
 }
 
 func LayerNew(network *Network, name string, in LayerNewInstruction) *Layer {
 	layer := &Layer{
-		Network: network,
-		Guid:    u_guid.NewShort(),
-		Name:    name,
-		Logic:   in.Logic,
-		Inputs:  LayerList{},
-		Outputs: LayerList{},
+		Network:  network,
+		Guid:     u_guid.NewShort(),
+		Name:     name,
+		Logic:    in.Logic,
+		IsThread: in.IsThread,
+		Inputs:   LayerList{},
+		Outputs:  LayerList{},
 	}
 	layer.ConnectInputs(in.Inputs)
 	layer.Logic.Init(layer)
@@ -141,9 +146,10 @@ func (l *Layer) NodeMax() *Node {
 func (l *Layer) Print() {
 	logicTypeInfo := l.Logic.Type().Info()
 	u_cli.PrintLn("")
-	u_cli.PrintLn(fmt.Sprintf("Layer... name[%s] logic[%s] %s",
+	u_cli.PrintLn(fmt.Sprintf("Layer... name[%s] logic[%s] thread[%s] %s",
 		u_color.CliColor(logicTypeInfo.Color, l.Name),
 		logicTypeInfo.Type.Cli(),
+		u_bool.CliString(u_bool.Pointer(l.IsThread)),
 		l.Logic.PrintDetails(),
 	))
 	l.Logic.PrintContent()
@@ -159,6 +165,9 @@ func (l *Layer) PumlLayer() string {
 	content += fmt.Sprintf("**%s**", l.Name)
 	content += "\n=="
 	content += fmt.Sprintf("\ntype: **%s**", l.Logic.Type().Puml())
+	if l.IsThread {
+		content += fmt.Sprintf("\nthread: **%s**", u_bool.PumlString(u_bool.Pointer(l.IsThread)))
+	}
 
 	details := l.Logic.PumlDetails()
 	if details != "" {

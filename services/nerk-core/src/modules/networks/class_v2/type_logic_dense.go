@@ -94,26 +94,34 @@ func LogicDenseImport(inLayer *Layer, exLogic json.RawMessage) Logic {
 }
 
 func (l *LogicDense) ApplyInstance(in *Instance) {
-	vector := l.Layer.Stack[0][0]
-	for _, node := range vector {
-		node.Value = 0
-		for _, edge := range node.Inputs {
-			node.Value += edge.Weight.Value * edge.Input.Value
-		}
+	tm := l.Layer.Network.Threads
+	for _, matrix := range l.Layer.Stack {
+		tm.Execute(&NodeMatrixTaskComputeValues{Matrix: matrix})
+		//for _, vector := range matrix {
+		//	for _, node := range vector {
+		//		node.Value = 0
+		//		for _, edge := range node.Inputs {
+		//			node.Value += edge.Weight.Value * edge.Input.Value
+		//		}
+		//	}
+		//}
 	}
+	tm.Wait()
 	l.InActivator.ActivateLayer(l.Layer)
 }
 
 func (l *LogicDense) BackPropagateDelta() {
-	vector := l.Layer.Stack[0][0]
-	for _, node := range vector {
-		node.Delta = 0
-		for _, edge := range node.Outputs {
-			if edge.Weight == nil {
-				continue
+	for _, matrix := range l.Layer.Stack {
+		for _, vector := range matrix {
+			for _, node := range vector {
+				node.Delta = 0
+				for _, edge := range node.Outputs {
+					if edge.Weight == nil {
+						continue
+					}
+					node.Delta += edge.Weight.Value * edge.Output.Delta * edge.Output.Activator.DeactivateValue(node.Value)
+				}
 			}
-			out := edge.Output
-			node.Delta += edge.Weight.Value * out.Delta * out.Activator.DeactivateValue(node.Value)
 		}
 	}
 }

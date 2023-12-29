@@ -134,12 +134,20 @@ func LogicConvolutionImport(inLayer *Layer, exLogic json.RawMessage) Logic {
 }
 
 func (l *LogicConvolution) ApplyInstance(in *Instance) {
-	for _, matrix := range l.Layer.Stack {
-		for _, vector := range matrix {
-			for _, node := range vector {
-				node.Value = 0
-				for _, edge := range node.Inputs {
-					node.Value += edge.Weight.Value * edge.Input.Value
+	if l.Layer.IsThread {
+		tm := l.Layer.Network.Threads
+		for _, matrix := range l.Layer.Stack {
+			tm.Execute(&NodeMatrixTaskComputeValues{Matrix: matrix})
+		}
+		tm.Wait()
+	} else {
+		for _, matrix := range l.Layer.Stack {
+			for _, vector := range matrix {
+				for _, node := range vector {
+					node.Value = 0
+					for _, edge := range node.Inputs {
+						node.Value += edge.Weight.Value * edge.Input.Value
+					}
 				}
 			}
 		}

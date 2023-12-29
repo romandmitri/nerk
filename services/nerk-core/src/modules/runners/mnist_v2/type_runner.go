@@ -63,9 +63,9 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 
 		Guid: u_guid.NewShort(),
 
-		Builder: &Builder03{},
+		//Builder: &Builder03{},
 		//Builder: &Builder04{},
-		//Builder: &Builder05{},
+		Builder: &Builder05{},
 		//Builder: &class_v2.BuilderImport{Path: "2023/12/20231228-2017-3422-8135-b8fea11478bb-0.982100.json"},
 
 		//IsInstancePrint: true,
@@ -86,8 +86,8 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 }
 
 func (r *Runner) Execute() {
-	r.RunTrain()
-	//r.RunTest()
+	//r.RunTrain()
+	r.RunTest()
 }
 
 func (r *Runner) RunTrain() {
@@ -213,10 +213,10 @@ func (r *Runner) TestNetwork() {
 		network.ApplyInstance(instance)
 		network.Result.Tested(instance)
 
-		if !instance.Result.IsCorrect {
-			network.LayerInput.Print()
-			instance.Result.Print()
-		}
+		//if !instance.Result.IsCorrect {
+		//	network.LayerInput.Print()
+		//	instance.Result.Print()
+		//}
 	}
 
 	network.Print()

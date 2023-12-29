@@ -7,6 +7,7 @@ import (
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_ctx"
 	"nerk-core/src/common/utility/u_guid"
+	"nerk-core/src/common/utility/u_thread"
 )
 
 type Network struct {
@@ -27,7 +28,24 @@ type Network struct {
 	Learner *Learner
 	Losser  Losser
 
+	Threads *u_thread.Manager
+
 	Result *NetworkResult
+}
+
+func NetworkNew(ctx u_ctx.Interface, b Builder) *Network {
+	return &Network{
+		Ctx:               ctx,
+		Guid:              u_guid.NewShort(),
+		Builder:           b,
+		InstanceListTrain: InstanceList{},
+		InstanceListTest:  InstanceList{},
+		Nodes:             NodeMap{},
+		Weights:           WeightMap{},
+		Learner:           &Learner{Rate: 0.012, Decay: .98},
+		Losser:            &LosserL2{},
+		Threads:           u_thread.ManagerNew(ctx, 4),
+	}
 }
 
 func (n *Network) ApplyInstance(in *Instance) {

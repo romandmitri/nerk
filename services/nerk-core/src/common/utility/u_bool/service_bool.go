@@ -6,7 +6,7 @@ import (
 	"strconv"
 )
 
-func CliColor(in *bool) (u_color.Color, string) {
+func Color(in *bool) (u_color.Color, string) {
 	if in == nil {
 		return u_color.ColorGrey, "nil"
 	}
@@ -17,7 +17,7 @@ func CliColor(in *bool) (u_color.Color, string) {
 }
 
 func CliString(in *bool) string {
-	c, s := CliColor(in)
+	c, s := Color(in)
 	return u_color.CliColor(c, s)
 }
 
@@ -37,8 +37,13 @@ func Pointer(in bool) *bool {
 	return &in
 }
 
+func PumlString(in *bool) string {
+	c, s := Color(in)
+	return u_color.PumlColor(c, s)
+}
+
 func String(in *bool) string {
-	_, s := CliColor(in)
+	_, s := Color(in)
 	return s
 }
 

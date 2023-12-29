@@ -24,10 +24,21 @@ func ActivatorRegisterSigmoid() {
 type ActivatorSigmoid struct{}
 
 func (a *ActivatorSigmoid) ActivateLayer(in *Layer) {
-	for _, matrix := range in.Stack {
-		for _, vector := range matrix {
-			for _, node := range vector {
-				node.Value = a.ActivateValue(node.Value)
+	if in.IsThread {
+		tm := in.Network.Threads
+		for _, matrix := range in.Stack {
+			tm.Execute(&ActivatorSigmoidTaskActivateMatrix{
+				Activator: a,
+				Matrix:    matrix,
+			})
+		}
+		tm.Wait()
+	} else {
+		for _, matrix := range in.Stack {
+			for _, vector := range matrix {
+				for _, node := range vector {
+					node.Value = a.ActivateValue(node.Value)
+				}
 			}
 		}
 	}
@@ -47,4 +58,17 @@ func (a *ActivatorSigmoid) DeactivateValue(in Value) Value {
 
 func (a *ActivatorSigmoid) Type() ActivatorType {
 	return ActivatorTypeSigmoid
+}
+
+type ActivatorSigmoidTaskActivateMatrix struct {
+	Activator *ActivatorSigmoid
+	Matrix    NodeMatrix
+}
+
+func (t *ActivatorSigmoidTaskActivateMatrix) Execute() {
+	for _, vector := range t.Matrix {
+		for _, node := range vector {
+			node.Value = t.Activator.ActivateValue(node.Value)
+		}
+	}
 }

@@ -22,7 +22,7 @@ type Manager struct {
 // Usage.
 //  m := u_thread.ManagerNew(ctx, 8)
 //	for i := 0; i < 32; i++ {
-//		m.Task(TaskHeavyNew())
+//		m.Execute(TaskHeavyNew())
 //	}
 //	m.Wait()
 //	m.Close()
@@ -45,7 +45,8 @@ func (m *Manager) Close() {
 	close(m.chQuit)
 }
 
-func (m *Manager) Task(in Task) {
+func (m *Manager) Execute(in Task) {
+	m.wg.Add(1)
 	m.chTask <- in
 }
 
