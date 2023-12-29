@@ -23,7 +23,7 @@ func (b *Builder03) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 
 	n.LayerInput = class_v2.LayerNew(n, "Input", class_v2.LayerNewInstruction{
 		Logic: &class_v2.LogicInputImage{
-			In: class_v2.LogicInputImageInstruction{Depth: 1, Width: 28, Height: 28, Padding: 2},
+			In: class_v2.LogicInputImageInstruction{Depth: 1, Width: 28, Height: 28, Padding: 0},
 		},
 	})
 
@@ -32,9 +32,35 @@ func (b *Builder03) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 		Logic: &class_v2.LogicConvolution{
 			In: class_v2.LogicConvolutionInstruction{
 				Activator: &class_v2.ActivatorRelu{},
-				Filters:   2,
+				Filters:   16,
+				Filter:    class_v2.FilterInstruction{Width: 7, Height: 7, Stride: 2},
+			},
+		},
+	})
+
+	class_v2.LayerNew(n, "Pool (Max)", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicPoolMax{
+			InFilter: class_v2.FilterInstructionNew(2),
+		},
+	})
+
+	class_v2.LayerNew(n, "Convolution", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicConvolution{
+			In: class_v2.LogicConvolutionInstruction{
+				Activator: &class_v2.ActivatorRelu{},
+				Filters:   32,
 				Filter:    class_v2.FilterInstruction{Width: 3, Height: 3, Stride: 1},
 			},
+		},
+	})
+
+	class_v2.LayerNew(n, "Dense", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicDense{
+			InActivator: &class_v2.ActivatorSigmoid{},
+			InLength:    20,
 		},
 	})
 

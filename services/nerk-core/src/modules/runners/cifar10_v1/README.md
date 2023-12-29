@@ -11,3 +11,4 @@
 * https://paperswithcode.com/method/global-average-pooling
 * https://www.kdnuggets.com/diving-into-the-pool-unraveling-the-magic-of-cnn-pooling-layers
 * https://home.agh.edu.pl/~vlsi/AI/backp_t_en/backprop.html
+* https://medium.com/analytics-vidhya/backpropagation-for-dummies-e069410fa585

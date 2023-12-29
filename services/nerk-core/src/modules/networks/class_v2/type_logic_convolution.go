@@ -41,7 +41,8 @@ type LogicConvolution struct {
 func (l *LogicConvolution) Init(in *Layer) {
 	l.Layer = in
 	fIn := l.In.Filter
-	weightGenerator := &WeightGeneratorRange{Network: in.Network, Min: -.5, Max: +.5}
+	wgBias := &WeightGeneratorRange{Network: in.Network, Min: 0, Max: +.5}
+	wgNode := &WeightGeneratorRange{Network: in.Network, Min: -.5, Max: +.5}
 
 	// Master stack contains NodeMatrix for every input layer.
 	inStack := NodeStack{}
@@ -54,10 +55,10 @@ func (l *LogicConvolution) Init(in *Layer) {
 	// Generate filters.
 	for l.Filters.Length() < l.In.Filters {
 		filter := &Filter{
-			Bias: weightGenerator.New(),
+			Bias: wgBias.New(),
 		}
 		for filter.Depth() < inStack.Depth() {
-			wMatrix := WeightMatrixNew(fIn.Width, fIn.Height, weightGenerator)
+			wMatrix := WeightMatrixNew(fIn.Width, fIn.Height, wgNode)
 			filter.Weights.Append(wMatrix)
 		}
 		l.Filters.Append(filter)
@@ -146,9 +147,7 @@ func (l *LogicConvolution) ApplyInstance(in *Instance) {
 	l.In.Activator.ActivateLayer(l.Layer)
 }
 
-func (l *LogicConvolution) BackPropagate() {
-	learner := l.Layer.Network.Learner
-
+func (l *LogicConvolution) BackPropagateDelta() {
 	for _, matrix := range l.Layer.Stack {
 		for _, vector := range matrix {
 			for _, node := range vector {
@@ -159,12 +158,15 @@ func (l *LogicConvolution) BackPropagate() {
 			}
 		}
 	}
+}
 
+func (l *LogicConvolution) BackPropagateWeight() {
+	learner := l.Layer.Network.Learner
 	for _, matrix := range l.Layer.Stack {
 		for _, vector := range matrix {
 			for _, node := range vector {
 				for _, edge := range node.Inputs {
-					edge.Weight.Value += -learner.Rate * node.Delta * edge.Input.Value
+					edge.Weight.Add(-learner.Rate * node.Delta * edge.Input.Value)
 				}
 			}
 		}

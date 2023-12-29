@@ -25,10 +25,8 @@ export PATH=$PATH:$GOROOT/bin:$GOPATH/bin
 
 ## Execute
 
-Example commands:
-
 ```
-make nerk-core-local-bash
-/src/main cli network-execute --runner=mnist_v1 --isTrain=true
-/src/main cli network-execute --runner=mnist_v1 --isTest=true
+make local-run runner=mnist-v1
+make local-run runner=mnist-v2
+make local-run runner=cifar10-v1
 ```

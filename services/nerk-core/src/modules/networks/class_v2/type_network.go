@@ -36,7 +36,8 @@ func (n *Network) ApplyInstance(in *Instance) {
 }
 
 func (n *Network) BackPropagate(in *Instance) {
-	n.LayerTruth.BackPropagate(in)
+	n.LayerTruth.BackPropagateDelta(in)
+	n.LayerTruth.BackPropagateWeight(in)
 }
 
 func (n *Network) Export() *[]byte {

@@ -45,6 +45,6 @@ func (r *NetworkResult) Print() {
 	}
 	if r.Test.TotalGet() > 0 {
 		// TODO: reidenzon - Need a better arrow! ⟸⨳⯇
-		u_cli.PrintLn(fmt.Sprintf("  ↳ Test... %s ⯇", r.Test.CliTo()))
+		u_cli.PrintLn(fmt.Sprintf("  ↳ Test... %s ⯇⯇⯇", r.Test.CliTo()))
 	}
 }

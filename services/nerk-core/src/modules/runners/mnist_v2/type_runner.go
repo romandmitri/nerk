@@ -14,7 +14,6 @@ import (
 	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_guid"
 	"nerk-core/src/common/utility/u_mime"
-	"nerk-core/src/common/utility/u_progress"
 	"nerk-core/src/modules/network/network_type"
 	"nerk-core/src/modules/networks/class_v2"
 	"os"
@@ -32,8 +31,7 @@ type Runner struct {
 	Network *class_v2.Network
 
 	// Runtime.
-	ProgressEpoch    *u_progress.Progress
-	ProgressInstance *u_progress.Progress
+	Train *class_v2.Train
 
 	// Parameters.
 
@@ -65,8 +63,10 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 
 		Guid: u_guid.NewShort(),
 
+		Builder: &Builder03{},
 		//Builder: &Builder04{},
-		Builder: &class_v2.BuilderImport{Path: "2023/12/20231226-2155-0639-6122-31306b2c5fd6-0.980200.json"},
+		//Builder: &Builder05{},
+		//Builder: &class_v2.BuilderImport{Path: "2023/12/20231228-2017-3422-8135-b8fea11478bb-0.982100.json"},
 
 		//IsInstancePrint: true,
 		//IsInstanceEnter: true,
@@ -78,7 +78,7 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 		//IsEpochEnter: true,
 		IsEpochSleep: true,
 
-		LimitEpoch:    10,
+		LimitEpoch:    40,
 		LimitInstance: 60000, // 60000,
 	}
 	runner.GenerateNetwork()
@@ -230,21 +230,17 @@ func (r *Runner) TrainNetwork() {
 	u_cli.PrintLn("")
 	u_cli.PrintLn("Train...")
 
-	network := r.Network
-	r.ProgressEpoch = u_progress.ProgressNew(r.LimitEpoch)
+	r.Train = class_v2.TrainNew(r.LimitEpoch, r.Network.InstanceListTrain.Length())
 
+	network := r.Network
 	network.Print()
 
 	for {
-		r.ProgressEpoch.Increment()
-
-		r.ProgressInstance = u_progress.ProgressNew(network.InstanceListTrain.Length())
-		r.ProgressInstance.IntervalSet(20)
-
+		r.Train.EpochIncrement()
 		r.Network.ResultReset()
 
 		for _, instance := range network.InstanceListTrain {
-			r.ProgressInstance.Increment()
+			r.Train.InstanceIncrement()
 
 			network.ApplyInstance(instance)
 			network.Result.Trained(instance)
@@ -266,7 +262,7 @@ func (r *Runner) TrainNetwork() {
 		r.WrapSleep(r.IsEpochSleep, time.Millisecond*1000)
 		r.WrapEnter(r.IsEpochEnter)
 
-		if r.ProgressEpoch.PartialGet() == r.LimitEpoch {
+		if r.Train.EpochLimitIs() {
 			break
 		}
 
@@ -277,17 +273,14 @@ func (r *Runner) TrainNetwork() {
 }
 
 func (r *Runner) TrainNetworkPrintInterval(instance *class_v2.Instance) {
-	if r.ProgressInstance.IntervalIs() {
-
+	if r.Train.InstanceIntervalIs() {
 		r.WrapPrint(r.IsIntervalPrint)
 
-		u_cli.PrintLn("")
-		u_cli.PrintLn(fmt.Sprintf("Training... "))
-		u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", r.ProgressEpoch.CliTo()))
-		u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", r.ProgressInstance.CliTo()))
-		instance.Result.Print()
-		r.Network.Result.Print()
+		r.Train.PrintInterval()
 
+		instance.Result.Print()
+
+		r.Network.Result.Print()
 		r.Network.ResultReset()
 
 		r.WrapSleep(r.IsIntervalSleep, time.Millisecond*100)
@@ -296,9 +289,7 @@ func (r *Runner) TrainNetworkPrintInterval(instance *class_v2.Instance) {
 }
 
 func (r *Runner) TrainNetworkPrintEpoch() {
-	u_cli.PrintLn("")
-	u_cli.PrintLn(fmt.Sprintf("Summary..."))
-	u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", r.ProgressEpoch.CliTo()))
+	r.Train.PrintSummary()
 	r.Network.Learner.CliPrint()
 	r.Network.Result.Print()
 

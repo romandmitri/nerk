@@ -14,7 +14,7 @@ nerk-core-local-logs:
 	@ docker logs -f --tail=10 ${CORE_CONTAINER}
 
 nerk-core-local-run:
-	@ docker exec -it ${CORE_CONTAINER} /src/main cli network-execute --runner=cifar10-v1
+	@ docker exec -it ${CORE_CONTAINER} /src/main cli network-execute --runner=$(runner)
 
 nerk-core-local-test:
 	@ docker exec -it ${CORE_CONTAINER} scripts/local-test.sh --directory=${CORE_DIRECTORY} --package=$(package)

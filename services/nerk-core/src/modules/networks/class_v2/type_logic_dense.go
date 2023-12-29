@@ -104,9 +104,8 @@ func (l *LogicDense) ApplyInstance(in *Instance) {
 	l.InActivator.ActivateLayer(l.Layer)
 }
 
-func (l *LogicDense) BackPropagate() {
+func (l *LogicDense) BackPropagateDelta() {
 	vector := l.Layer.Stack[0][0]
-	learner := l.Layer.Network.Learner
 	for _, node := range vector {
 		node.Delta = 0
 		for _, edge := range node.Outputs {
@@ -117,12 +116,17 @@ func (l *LogicDense) BackPropagate() {
 			node.Delta += edge.Weight.Value * out.Delta * out.Activator.DeactivateValue(node.Value)
 		}
 	}
+}
+
+func (l *LogicDense) BackPropagateWeight() {
+	vector := l.Layer.Stack[0][0]
+	learner := l.Layer.Network.Learner
 	for _, node := range vector {
 		for _, edge := range node.Inputs {
 			if edge.Weight == nil {
 				continue
 			}
-			edge.Weight.Value += -learner.Rate * node.Delta * edge.Input.Value
+			edge.Weight.Add(-learner.Rate * node.Delta * edge.Input.Value)
 		}
 	}
 }

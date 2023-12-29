@@ -19,8 +19,9 @@ type Layer struct {
 	// Deprecated: TODO: reidenzon - Move Stack into Logic if NOT all Layer(s) need it.
 	Stack NodeStack
 
-	InstanceApply *Instance
-	InstanceBack  *Instance
+	InstanceApply      *Instance
+	InstanceBackDelta  *Instance
+	InstanceBackWeight *Instance
 
 	Inputs  LayerList
 	Outputs LayerList
@@ -71,16 +72,29 @@ func (l *Layer) ApplyInstance(in *Instance) {
 	}
 }
 
-func (l *Layer) BackPropagate(in *Instance) {
+func (l *Layer) BackPropagateDelta(in *Instance) {
 	for _, output := range l.Outputs {
-		if output.InstanceBack != in {
+		if output.InstanceBackDelta != in {
 			return
 		}
 	}
-	l.Logic.BackPropagate()
-	l.InstanceBack = in
+	l.Logic.BackPropagateDelta()
+	l.InstanceBackDelta = in
 	for _, input := range l.Inputs {
-		input.BackPropagate(in)
+		input.BackPropagateDelta(in)
+	}
+}
+
+func (l *Layer) BackPropagateWeight(in *Instance) {
+	for _, output := range l.Outputs {
+		if output.InstanceBackWeight != in {
+			return
+		}
+	}
+	l.Logic.BackPropagateWeight()
+	l.InstanceBackWeight = in
+	for _, input := range l.Inputs {
+		input.BackPropagateWeight(in)
 	}
 }
 

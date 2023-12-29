@@ -29,7 +29,7 @@ func (el EdgeList) PrintWeights() {
 			u_cli.PrintOut("...")
 			break
 		}
-		u_cli.PrintOut(edge.Weight.CliPixel())
+		edge.Weight.PrintPixel()
 		count++
 	}
 	u_cli.PrintEnd(" ]")

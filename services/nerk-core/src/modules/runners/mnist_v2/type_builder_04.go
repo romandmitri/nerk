@@ -21,7 +21,7 @@ func (b *Builder04) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 		Builder: b,
 		Nodes:   class_v2.NodeMap{},
 		Weights: class_v2.WeightMap{},
-		Learner: &class_v2.Learner{Rate: 0.012, Decay: 1},
+		Learner: &class_v2.Learner{Rate: 0.012, Decay: .98},
 		Losser:  &class_v2.LosserL2{},
 	}
 

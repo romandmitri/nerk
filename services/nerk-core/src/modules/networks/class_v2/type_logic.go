@@ -6,7 +6,9 @@ type Logic interface {
 	Init(*Layer)
 
 	ApplyInstance(*Instance)
-	BackPropagate()
+
+	BackPropagateDelta()
+	BackPropagateWeight()
 
 	Export() json.RawMessage
 

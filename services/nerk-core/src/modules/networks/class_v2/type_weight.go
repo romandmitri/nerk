@@ -13,6 +13,24 @@ type Weight struct {
 	Value Value
 }
 
+func (w *Weight) Add(in Value) {
+	// Basic.
+	w.Value += in
+
+	// Alternate.
+	//v := w.Value
+	//va := v.Abs()
+	//f := Value(1 - va).Max(0)
+	//d := in * f
+	//w.Value += d
+	//println(fmt.Sprintf("w[%s] += in[%s] x f[%s] = d[%s] => w[%s]", v.CliString(8), in.CliString(8), f.CliString(8), d.CliString(8), w.Value.CliString(8)))
+
+	// Alternate.
+	if w.Value >= 1 || w.Value <= -1 {
+		w.Value *= .98
+	}
+}
+
 func (w Weight) Color() u_color.Color {
 	v := w.Value
 	if v == 0 {
@@ -62,7 +80,7 @@ func (w Weight) Pointer() *Weight {
 
 func (w Weight) PrintPixel() {
 	u_cli.PrintOut(w.CliPixel())
-	//u_cli.PrintOut(w.CliString())
+	//u_cli.PrintOut(w.CliString(2))
 }
 
 func (w Weight) String(d int) string {

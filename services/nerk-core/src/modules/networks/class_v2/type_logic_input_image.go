@@ -87,9 +87,8 @@ func (l *LogicInputImage) ApplyInstance(in *Instance) {
 	l.Layer.Stack.ApplyValues(in.Values, l.In.Padding)
 }
 
-func (l *LogicInputImage) BackPropagate() {
-
-}
+func (l *LogicInputImage) BackPropagateDelta()  {}
+func (l *LogicInputImage) BackPropagateWeight() {}
 
 type ExportLogicInputImage struct {
 	Padding int             `json:"padding"`

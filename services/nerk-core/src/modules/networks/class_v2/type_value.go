@@ -10,6 +10,10 @@ import (
 
 type Value float64
 
+func (v Value) Abs() float64 {
+	return math.Abs(v.Float64())
+}
+
 func (v Value) Color() u_color.Color {
 	if v == 0 {
 		return u_color.ColorGrey

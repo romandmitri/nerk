@@ -13,7 +13,6 @@ import (
 	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_guid"
 	"nerk-core/src/common/utility/u_mime"
-	"nerk-core/src/common/utility/u_progress"
 	"nerk-core/src/modules/network/network_type"
 	"nerk-core/src/modules/networks/class_v2"
 	"os"
@@ -32,8 +31,7 @@ type Runner struct {
 	Network *class_v2.Network
 
 	// Runtime.
-	ProgressEpoch    *u_progress.Progress
-	ProgressInstance *u_progress.Progress
+	Train *class_v2.Train
 
 	// Parameters.
 
@@ -271,21 +269,17 @@ func (r *Runner) TrainNetwork() {
 	u_cli.PrintLn("")
 	u_cli.PrintLn("Train...")
 
-	network := r.Network
-	r.ProgressEpoch = u_progress.ProgressNew(r.LimitEpoch)
+	r.Train = class_v2.TrainNew(r.LimitEpoch, r.Network.InstanceListTrain.Length())
 
+	network := r.Network
 	network.Print()
 
 	for {
-		r.ProgressEpoch.Increment()
-
-		r.ProgressInstance = u_progress.ProgressNew(network.InstanceListTrain.Length())
-		r.ProgressInstance.IntervalSet(20)
-
+		r.Train.EpochIncrement()
 		r.Network.ResultReset()
 
 		for _, instance := range network.InstanceListTrain {
-			r.ProgressInstance.Increment()
+			r.Train.InstanceIncrement()
 
 			network.ApplyInstance(instance)
 			network.Result.Trained(instance)
@@ -307,7 +301,7 @@ func (r *Runner) TrainNetwork() {
 		r.WrapSleep(r.IsEpochSleep, time.Millisecond*1000)
 		r.WrapEnter(r.IsEpochEnter)
 
-		if r.ProgressEpoch.PartialGet() == r.LimitEpoch {
+		if r.Train.EpochLimitIs() {
 			break
 		}
 
@@ -318,14 +312,12 @@ func (r *Runner) TrainNetwork() {
 }
 
 func (r *Runner) TrainNetworkPrintInterval(instance *class_v2.Instance) {
-	if r.ProgressInstance.IntervalIs() {
+	if r.Train.InstanceIntervalIs() {
 
 		r.WrapPrint(r.IsIntervalPrint)
 
-		u_cli.PrintLn("")
-		u_cli.PrintLn(fmt.Sprintf("Training... "))
-		u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", r.ProgressEpoch.CliTo()))
-		u_cli.PrintLn(fmt.Sprintf("↳ Instance %s", r.ProgressInstance.CliTo()))
+		r.Train.PrintInterval()
+
 		instance.Result.Print()
 		r.Network.Result.Print()
 
@@ -337,9 +329,7 @@ func (r *Runner) TrainNetworkPrintInterval(instance *class_v2.Instance) {
 }
 
 func (r *Runner) TrainNetworkPrintEpoch() {
-	u_cli.PrintLn("")
-	u_cli.PrintLn(fmt.Sprintf("Summary..."))
-	u_cli.PrintLn(fmt.Sprintf("↳ Epoch %s", r.ProgressEpoch.CliTo()))
+	r.Train.PrintSummary()
 	r.Network.Learner.CliPrint()
 	r.Network.Result.Print()
 

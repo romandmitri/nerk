@@ -104,13 +104,15 @@ func (l *LogicTruth) ApplyInstance(in *Instance) {
 	}
 }
 
-func (l *LogicTruth) BackPropagate() {
+func (l *LogicTruth) BackPropagateDelta() {
 	instance := l.Layer.InstanceApply
 	vector := l.Layer.Stack[0][0]
 	for _, node := range vector {
 		node.Delta = node.Value - l.ValueTruth(node.Label == instance.Label)
 	}
 }
+
+func (l *LogicTruth) BackPropagateWeight() {}
 
 type ExportLogicTruth struct {
 	Activator ActivatorType   `json:"activator"`

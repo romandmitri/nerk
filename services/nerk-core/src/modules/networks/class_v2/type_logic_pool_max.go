@@ -109,7 +109,7 @@ func (l *LogicPoolMax) ApplyInstance(in *Instance) {
 	}
 }
 
-func (l *LogicPoolMax) BackPropagate() {
+func (l *LogicPoolMax) BackPropagateDelta() {
 	// https://datascience.stackexchange.com/questions/11699/backprop-through-max-pooling-layers
 	for _, matrix := range l.Layer.Stack {
 		for _, vector := range matrix {
@@ -126,6 +126,8 @@ func (l *LogicPoolMax) BackPropagate() {
 		}
 	}
 }
+
+func (l *LogicPoolMax) BackPropagateWeight() {}
 
 type ExportLogicPoolMax struct {
 	InFilter  ExportFilterInstruction `json:"filter"`

@@ -11,23 +11,23 @@ import (
 
 // https://www.kdnuggets.com/diving-into-the-pool-unraveling-the-magic-of-cnn-pooling-layers
 
-const LogicTypePoolGlobalAverage LogicType = "pool-global-average"
+const LogicTypePoolAverageGlobal LogicType = "pool-average-global"
 
-func LogicRegisterPoolGlobalAverage() {
+func LogicRegisterPoolAverageGlobal() {
 	LogicRegister(LogicTypeInfo{
-		Type:   LogicTypePoolGlobalAverage,
-		Color:  u_color.ColorYellow,
-		Import: LogicPoolGlobalAverageImport,
+		Type:   LogicTypePoolAverageGlobal,
+		Color:  u_color.ColorRed,
+		Import: LogicPoolAverageGlobalImport,
 	})
 }
 
-type LogicPoolGlobalAverage struct {
+type LogicPoolAverageGlobal struct {
 	// Runtime.
 	Activator Activator
 	Layer     *Layer
 }
 
-func (l *LogicPoolGlobalAverage) Init(in *Layer) {
+func (l *LogicPoolAverageGlobal) Init(in *Layer) {
 	l.Activator = &ActivatorEmpty{}
 	l.Layer = in
 
@@ -57,9 +57,9 @@ func (l *LogicPoolGlobalAverage) Init(in *Layer) {
 	}
 }
 
-func LogicPoolGlobalAverageImport(inLayer *Layer, exLogic json.RawMessage) Logic {
-	inLogic := u_json.DecodeGeneric[ExportLogicPoolGlobalAverage](exLogic)
-	logic := &LogicPoolGlobalAverage{
+func LogicPoolAverageGlobalImport(inLayer *Layer, exLogic json.RawMessage) Logic {
+	inLogic := u_json.DecodeGeneric[ExportLogicPoolAverageGlobal](exLogic)
+	logic := &LogicPoolAverageGlobal{
 		Activator: inLogic.Activator.Info().Import(),
 		Layer:     inLayer,
 	}
@@ -83,7 +83,7 @@ func LogicPoolGlobalAverageImport(inLayer *Layer, exLogic json.RawMessage) Logic
 	return logic
 }
 
-func (l *LogicPoolGlobalAverage) ApplyInstance(in *Instance) {
+func (l *LogicPoolAverageGlobal) ApplyInstance(in *Instance) {
 	for _, matrix := range l.Layer.Stack {
 		for _, vector := range matrix {
 			for _, node := range vector {
@@ -96,7 +96,7 @@ func (l *LogicPoolGlobalAverage) ApplyInstance(in *Instance) {
 	}
 }
 
-func (l *LogicPoolGlobalAverage) BackPropagate() {
+func (l *LogicPoolAverageGlobal) BackPropagateDelta() {
 	for _, matrix := range l.Layer.Stack {
 		for _, vector := range matrix {
 			for _, node := range vector {
@@ -113,24 +113,28 @@ func (l *LogicPoolGlobalAverage) BackPropagate() {
 	}
 }
 
-type ExportLogicPoolGlobalAverage struct {
+func (l *LogicPoolAverageGlobal) BackPropagateWeight() {}
+
+type ExportLogicPoolAverageGlobal struct {
 	InFilter  ExportFilterInstruction `json:"filter"`
 	Activator ActivatorType           `json:"activator"`
 	Stack     ExportNodeStack         `json:"stack"`
 }
 
-func (l *LogicPoolGlobalAverage) Export() json.RawMessage {
-	return u_json.Encode(ExportLogicPoolGlobalAverage{
+func (l *LogicPoolAverageGlobal) Export() json.RawMessage {
+	return u_json.Encode(ExportLogicPoolAverageGlobal{
 		Activator: l.Activator.Type(),
 		Stack:     l.Layer.Stack.Export(),
 	})
 }
 
-func (l *LogicPoolGlobalAverage) PrintContent() {
-	l.Layer.Stack.Print()
-	return
-
+func (l *LogicPoolAverageGlobal) PrintContent() {
 	stack := l.Layer.Stack
+
+	if stack.Depth() > 10 {
+		stack.Print()
+		return
+	}
 
 	u_cli.PrintLn(fmt.Sprintf("  ↳ NodeMatrix... edges[%s] shape[%s]",
 		stack.EdgeMap().Shape().Cli(),
@@ -147,11 +151,12 @@ func (l *LogicPoolGlobalAverage) PrintContent() {
 			node.Value.CliString(6),
 			node.Delta.CliString(6),
 		))
-		node.Inputs.PrintWeights()
+		u_cli.PrintEnd("")
+		//node.Inputs.PrintWeights()
 	}
 }
 
-func (l *LogicPoolGlobalAverage) PrintDetails() string {
+func (l *LogicPoolAverageGlobal) PrintDetails() string {
 	return fmt.Sprintf("weights[%s] edges[%s] output[%s]",
 		l.Layer.Stack.WeightMap().Shape().Cli(),
 		l.Layer.Stack.EdgeMap().Shape().Cli(),
@@ -159,7 +164,7 @@ func (l *LogicPoolGlobalAverage) PrintDetails() string {
 	)
 }
 
-func (l *LogicPoolGlobalAverage) PumlDetails() string {
+func (l *LogicPoolAverageGlobal) PumlDetails() string {
 	return fmt.Sprintf(`weights: %s,
 edges: %s
 output: %s`,
@@ -169,6 +174,6 @@ output: %s`,
 	)
 }
 
-func (l *LogicPoolGlobalAverage) Type() LogicType {
-	return LogicTypePoolGlobalAverage
+func (l *LogicPoolAverageGlobal) Type() LogicType {
+	return LogicTypePoolAverageGlobal
 }
