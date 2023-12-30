@@ -34,7 +34,7 @@ type LogicDenseExport struct {
 
 func (l *LogicDense) Init(in *Layer) {
 	l.Layer = in
-	weightGenerator := &WeightGeneratorRange{Network: in.Network, Min: -.5, Max: +.5}
+	wg := &WeightGeneratorRange{Network: in.Network, Min: -.5, Max: +.5}
 
 	// Generate node vector (as matrix).
 	m := NodeMatrix{}
@@ -56,12 +56,12 @@ func (l *LogicDense) Init(in *Layer) {
 	for _, node := range vector {
 		nodeBias := NodeBias()
 		in.Network.Nodes.Append(nodeBias)
-		node.ConnectInput(nodeBias, weightGenerator.New())
+		node.ConnectInput(nodeBias, wg.New())
 		for _, inLayer := range l.Layer.Inputs {
 			for _, inMatrix := range inLayer.Stack {
 				for _, inVector := range inMatrix {
 					for _, inNode := range inVector {
-						node.ConnectInput(inNode, weightGenerator.New())
+						node.ConnectInput(inNode, wg.New())
 					}
 				}
 			}
@@ -94,19 +94,24 @@ func LogicDenseImport(inLayer *Layer, exLogic json.RawMessage) Logic {
 }
 
 func (l *LogicDense) ApplyInstance(in *Instance) {
-	tm := l.Layer.Network.Threads
-	for _, matrix := range l.Layer.Stack {
-		tm.Execute(&NodeMatrixTaskComputeValues{Matrix: matrix})
-		//for _, vector := range matrix {
-		//	for _, node := range vector {
-		//		node.Value = 0
-		//		for _, edge := range node.Inputs {
-		//			node.Value += edge.Weight.Value * edge.Input.Value
-		//		}
-		//	}
-		//}
+	if l.Layer.IsThread {
+		tm := l.Layer.Network.Threads
+		for _, matrix := range l.Layer.Stack {
+			tm.Execute(&NodeMatrixTaskComputeValues{Matrix: matrix})
+		}
+		tm.Wait()
+	} else {
+		for _, matrix := range l.Layer.Stack {
+			for _, vector := range matrix {
+				for _, node := range vector {
+					node.Value = 0
+					for _, edge := range node.Inputs {
+						node.Value += edge.Weight.Value * edge.Input.Value
+					}
+				}
+			}
+		}
 	}
-	tm.Wait()
 	l.InActivator.ActivateLayer(l.Layer)
 }
 
@@ -166,7 +171,13 @@ func (l *LogicDense) PrintContent() {
 			node.Value.CliString(2),
 			node.Delta.CliString(3),
 		))
-		node.Inputs.PrintWeights()
+		node.Inputs.PrintWeights(128)
+		if v >= 12 {
+			u_cli.PrintLn(fmt.Sprintf("    ↳ %s+ ",
+				u_cli.PrintPadLeft(vMaxLen, u_color.CliGrey(fmt.Sprintf("%d", v))),
+			))
+			break
+		}
 	}
 }
 

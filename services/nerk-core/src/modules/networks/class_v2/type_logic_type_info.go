@@ -24,5 +24,6 @@ func init() {
 	LogicRegisterInputImage()
 	LogicRegisterPoolAverageGlobal()
 	LogicRegisterPoolMax()
-	LogicRegisterTruth()
+	LogicRegisterTruthImage()
+	LogicRegisterTruthLabel()
 }

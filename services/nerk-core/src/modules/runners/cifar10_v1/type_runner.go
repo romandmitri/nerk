@@ -5,18 +5,15 @@ import (
 	"fmt"
 	"io"
 	"nerk-core/src/common/adapters/u_puml"
-	"nerk-core/src/common/adapters/u_storage"
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_ctx"
 	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_guid"
-	"nerk-core/src/common/utility/u_mime"
 	"nerk-core/src/modules/network/network_type"
 	"nerk-core/src/modules/networks/class_v2"
 	"os"
-	"time"
 )
 
 const Type network_type.RunnerType = "cifar10-v1"
@@ -30,23 +27,8 @@ type Runner struct {
 	Builder class_v2.Builder
 	Network *class_v2.Network
 
-	// Runtime.
-	Train *class_v2.Train
-
-	// Parameters.
-
-	IsInstancePrint bool
-	IsInstanceEnter bool
-
-	IsIntervalPrint bool
-	IsIntervalSleep bool
-	IsIntervalEnter bool
-
-	IsEpochSleep bool
-	IsEpochEnter bool
-
-	LimitEpoch    int
-	LimitInstance int
+	IteratorInstruction class_v2.IteratorInstruction
+	Iterator            *class_v2.Iterator
 }
 
 func Register() {
@@ -81,18 +63,20 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 		//Builder: &Builder02{},
 		Builder: &Builder03{},
 
-		//IsInstancePrint: true,
-		//IsInstanceEnter: true,
+		IteratorInstruction: class_v2.IteratorInstruction{
+			//IsInstancePrint: true,
+			//IsInstanceEnter: true,
 
-		IsIntervalPrint: true,
-		//IsIntervalEnter: true,
-		//IsIntervalSleep: true,
+			IsIntervalPrint: true,
+			//IsIntervalEnter: true,
+			//IsIntervalSleep: true,
 
-		//IsEpochEnter: true,
-		IsEpochSleep: true,
+			//IsEpochEnter: true,
+			IsEpochSleep: true,
 
-		LimitEpoch:    100,
-		LimitInstance: 10000, // 10000,
+			LimitEpoch:    100,
+			LimitInstance: 10000, // 10000,
+		},
 	}
 	runner.GenerateNetwork()
 	return runner
@@ -118,21 +102,7 @@ func (r *Runner) RunTest() {
 }
 
 func (r *Runner) Export() {
-	u_cli.PrintLn("")
-	u_cli.Print("Exporting... ")
-	file := u_storage.Write(u_storage.WriteInstruction{
-		Data:     r.Network.Export(),
-		MimeType: u_mime.MimeTypeApplicationJson,
-		Suffix:   fmt.Sprintf("-%f", r.Network.Result.Test.Percentage()),
-	})
-	u_cli.PrintEndOk()
-	u_cli.PrintLn(fmt.Sprintf("↳ File... size[%s] key[%s]",
-		file.Size.Cli(),
-		file.PathKey.Cli(),
-	))
-	u_cli.PrintLn(fmt.Sprintf("↳ File... host[%s]",
-		file.PathHost.Cli(),
-	))
+	r.Network.ExportCli()
 }
 
 func (r *Runner) GenerateNetwork() {
@@ -187,7 +157,7 @@ func (r *Runner) LoadInstanceList(inLabel string, path string) class_v2.Instance
 
 		instanceList.Append(encoder.Encode(label, red, green, blue))
 
-		if r.LimitInstance > 0 && len(instanceList) == r.LimitInstance {
+		if r.IteratorInstruction.LimitInstance == len(instanceList) {
 			break
 		}
 	}
@@ -269,26 +239,25 @@ func (r *Runner) TrainNetwork() {
 	u_cli.PrintLn("")
 	u_cli.PrintLn("Train...")
 
-	r.Train = class_v2.TrainNew(r.LimitEpoch, r.Network.InstanceListTrain.Length())
+	r.Iterator = class_v2.IteratorNew(r.IteratorInstruction, r.Network)
 
 	network := r.Network
 	network.Print()
 
 	for {
-		r.Train.EpochIncrement()
+		r.Iterator.EpochIncrement()
 		r.Network.ResultReset()
 
 		for _, instance := range network.InstanceListTrain {
-			r.Train.InstanceIncrement()
+			r.Iterator.InstanceIncrement()
 
 			network.ApplyInstance(instance)
 			network.Result.Trained(instance)
 			network.BackPropagate(instance)
 
-			r.WrapPrint(r.IsInstancePrint)
-			r.WrapEnter(r.IsInstanceEnter)
-
-			r.TrainNetworkPrintInterval(instance)
+			r.Iterator.WrapInstancePrint()
+			r.Iterator.WrapInstanceEnter()
+			r.Iterator.WrapInterval()
 		}
 
 		for _, instance := range network.InstanceListTest {
@@ -296,12 +265,7 @@ func (r *Runner) TrainNetwork() {
 			network.Result.Tested(instance)
 		}
 
-		r.TrainNetworkPrintEpoch()
-
-		r.WrapSleep(r.IsEpochSleep, time.Millisecond*1000)
-		r.WrapEnter(r.IsEpochEnter)
-
-		if r.Train.EpochLimitIs() {
+		if r.Iterator.WrapEpoch() {
 			break
 		}
 
@@ -311,48 +275,6 @@ func (r *Runner) TrainNetwork() {
 	}
 }
 
-func (r *Runner) TrainNetworkPrintInterval(instance *class_v2.Instance) {
-	if r.Train.InstanceIntervalIs() {
-
-		r.WrapPrint(r.IsIntervalPrint)
-
-		r.Train.PrintInterval()
-
-		instance.Result.Print()
-		r.Network.Result.Print()
-
-		r.Network.ResultReset()
-
-		r.WrapSleep(r.IsIntervalSleep, time.Millisecond*100)
-		r.WrapEnter(r.IsIntervalEnter)
-	}
-}
-
-func (r *Runner) TrainNetworkPrintEpoch() {
-	r.Train.PrintSummary()
-	r.Network.Learner.CliPrint()
-	r.Network.Result.Print()
-
-}
-
 func (r *Runner) Type() network_type.RunnerType {
 	return Type
-}
-
-func (r *Runner) WrapPrint(is bool) {
-	if is {
-		r.Network.Print()
-	}
-}
-
-func (r *Runner) WrapSleep(is bool, duration time.Duration) {
-	if is {
-		time.Sleep(duration)
-	}
-}
-
-func (r *Runner) WrapEnter(is bool) {
-	if is {
-		bufio.NewReader(os.Stdin).ReadBytes('\n')
-	}
 }

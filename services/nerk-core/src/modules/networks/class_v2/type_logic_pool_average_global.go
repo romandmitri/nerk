@@ -58,6 +58,7 @@ func (l *LogicPoolAverageGlobal) Init(in *Layer) {
 }
 
 func LogicPoolAverageGlobalImport(inLayer *Layer, exLogic json.RawMessage) Logic {
+	// TODO: reidenzon - Confirm this behaves as expected!
 	inLogic := u_json.DecodeGeneric[ExportLogicPoolAverageGlobal](exLogic)
 	logic := &LogicPoolAverageGlobal{
 		Activator: inLogic.Activator.Info().Import(),

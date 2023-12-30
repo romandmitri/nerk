@@ -20,10 +20,9 @@ func (el EdgeList) Length() int {
 	return len(el)
 }
 
-func (el EdgeList) PrintWeights() {
+func (el EdgeList) PrintWeights(limit int) {
 	u_cli.PrintOut(" <= [ ")
 	count := 0
-	limit := 96
 	for _, edge := range el {
 		if count >= limit {
 			u_cli.PrintOut("...")

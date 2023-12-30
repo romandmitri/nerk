@@ -5,6 +5,7 @@ import (
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_error"
+	"nerk-core/src/common/utility/u_guid"
 )
 
 type NodeStack []NodeMatrix
@@ -16,7 +17,10 @@ func NodeStackNew(depth, width, height int) NodeStack {
 		for x := 0; x < width; x++ {
 			stack[d][x] = make(NodeVector, height)
 			for y := 0; y < height; y++ {
-				stack[d][x][y] = &Node{}
+				stack[d][x][y] = &Node{
+					Guid:  u_guid.NewShort(),
+					Label: LabelNewPixel(x, y),
+				}
 			}
 		}
 	}

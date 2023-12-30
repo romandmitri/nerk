@@ -63,9 +63,9 @@ func (b *Builder03) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 		},
 	})
 
-	n.LayerTruth = class_v2.LayerNew(n, "Truth", class_v2.LayerNewInstruction{
+	n.LayerTruth = class_v2.LayerNew(n, "Truth (Label)", class_v2.LayerNewInstruction{
 		Inputs: n.LayersLast(),
-		Logic: &class_v2.LogicTruth{
+		Logic: &class_v2.LogicTruthLabel{
 			InLabels: class_v2.LabelListNew(0, 9),
 		},
 	})

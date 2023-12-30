@@ -12,17 +12,17 @@ import (
 	"nerk-core/src/common/utility/u_json"
 )
 
-const LogicTypeTruth LogicType = "truth"
+const LogicTypeTruthLabel LogicType = "truth-label"
 
-func LogicRegisterTruth() {
+func LogicRegisterTruthLabel() {
 	LogicRegister(LogicTypeInfo{
-		Type:   LogicTypeTruth,
+		Type:   LogicTypeTruthLabel,
 		Color:  u_color.ColorGreenLight,
-		Import: LogicTruthImport,
+		Import: LogicTruthLabelImport,
 	})
 }
 
-type LogicTruth struct {
+type LogicTruthLabel struct {
 
 	// Instruction.
 	InLabels LabelList
@@ -32,10 +32,10 @@ type LogicTruth struct {
 	Layer     *Layer
 }
 
-func (l *LogicTruth) Init(in *Layer) {
+func (l *LogicTruthLabel) Init(in *Layer) {
 	l.Activator = &ActivatorEmpty{}
 	l.Layer = in
-	weightGenerator := &WeightGeneratorStatic{Network: in.Network, Value: 1}
+	wg := &WeightGeneratorStatic{Network: in.Network, Value: 1}
 
 	// Gather input nodes from input layers.
 	inNodes := NodeVector{}
@@ -50,8 +50,10 @@ func (l *LogicTruth) Init(in *Layer) {
 	}
 
 	if inNodes.Length() != l.InLabels.Length() {
-		u_error.Throw("truth: inNodes.Length != InLabels.Length")
+		u_error.Throw("LogicTruthLabel: inNodes.Length != InLabels.Length")
 	}
+
+	// TODO: reidenzon - Use stack=NodeStackNew(1,1,l.InLabels.Length() instead?!
 
 	m := NodeMatrix{}
 	mX := NodeVector{}
@@ -61,7 +63,7 @@ func (l *LogicTruth) Init(in *Layer) {
 			Label:     label,
 			Activator: l.Activator,
 		}
-		node.ConnectInput(inNodes[y], weightGenerator.New())
+		node.ConnectInput(inNodes[y], wg.New())
 		in.Network.Nodes.Append(node)
 		mX.Append(node)
 	}
@@ -69,9 +71,9 @@ func (l *LogicTruth) Init(in *Layer) {
 	l.Layer.Stack.Append(m)
 }
 
-func LogicTruthImport(inLayer *Layer, exLogic json.RawMessage) Logic {
-	inLogic := u_json.DecodeGeneric[ExportLogicTruth](exLogic)
-	logic := &LogicTruth{
+func LogicTruthLabelImport(inLayer *Layer, exLogic json.RawMessage) Logic {
+	inLogic := u_json.DecodeGeneric[ExportLogicTruthLabel](exLogic)
+	logic := &LogicTruthLabel{
 		InLabels:  inLogic.Labels,
 		Activator: inLogic.Activator.Info().Import(),
 		Layer:     inLayer,
@@ -97,14 +99,14 @@ func LogicTruthImport(inLayer *Layer, exLogic json.RawMessage) Logic {
 	return logic
 }
 
-func (l *LogicTruth) ApplyInstance(in *Instance) {
+func (l *LogicTruthLabel) ApplyInstance(in *Instance) {
 	vector := l.Layer.Stack[0][0]
 	for _, node := range vector {
 		node.Value = node.Inputs[0].Input.Value
 	}
 }
 
-func (l *LogicTruth) BackPropagateDelta() {
+func (l *LogicTruthLabel) BackPropagateDelta() {
 	instance := l.Layer.InstanceApply
 	vector := l.Layer.Stack[0][0]
 	for _, node := range vector {
@@ -112,23 +114,23 @@ func (l *LogicTruth) BackPropagateDelta() {
 	}
 }
 
-func (l *LogicTruth) BackPropagateWeight() {}
+func (l *LogicTruthLabel) BackPropagateWeight() {}
 
-type ExportLogicTruth struct {
+type ExportLogicTruthLabel struct {
 	Activator ActivatorType   `json:"activator"`
 	Labels    LabelList       `json:"labels"`
 	Stack     ExportNodeStack `json:"stack"`
 }
 
-func (l *LogicTruth) Export() json.RawMessage {
-	return u_json.Encode(ExportLogicTruth{
+func (l *LogicTruthLabel) Export() json.RawMessage {
+	return u_json.Encode(ExportLogicTruthLabel{
 		Activator: l.Activator.Type(),
 		Labels:    l.InLabels,
 		Stack:     l.Layer.Stack.Export(),
 	})
 }
 
-func (l *LogicTruth) PrintContent() {
+func (l *LogicTruthLabel) PrintContent() {
 	instance := l.Layer.InstanceApply
 	vector := l.Layer.Stack[0][0]
 	if instance == nil {
@@ -155,7 +157,7 @@ func (l *LogicTruth) PrintContent() {
 	}
 }
 
-func (l *LogicTruth) PrintDetails() string {
+func (l *LogicTruthLabel) PrintDetails() string {
 	return fmt.Sprintf("weights[%s] edges[%s] labels[%s]",
 		l.Layer.Stack.WeightMap().Shape().Cli(),
 		l.Layer.Stack.EdgeMap().Shape().Cli(),
@@ -163,7 +165,7 @@ func (l *LogicTruth) PrintDetails() string {
 	)
 }
 
-func (l *LogicTruth) PumlDetails() string {
+func (l *LogicTruthLabel) PumlDetails() string {
 	return fmt.Sprintf(`weights: %s
 edges: %s
 labels: %s`,
@@ -173,11 +175,11 @@ labels: %s`,
 	)
 }
 
-func (l *LogicTruth) Type() LogicType {
-	return LogicTypeTruth
+func (l *LogicTruthLabel) Type() LogicType {
+	return LogicTypeTruthLabel
 }
 
-func (l *LogicTruth) ValueTruth(is bool) Value {
+func (l *LogicTruthLabel) ValueTruth(is bool) Value {
 	if is {
 		return 1
 	}
