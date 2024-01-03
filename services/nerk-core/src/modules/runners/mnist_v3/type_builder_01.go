@@ -21,19 +21,43 @@ func (b *Builder01) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 		},
 	})
 
-	//class_v2.LayerNew(n, "Encoder", class_v2.LayerNewInstruction{
-	//	Inputs: n.LayersLast(),
-	//	Logic: &class_v2.LogicDense{
-	//		InActivator: &class_v2.ActivatorSigmoid{},
-	//		InLength:    40,
-	//	},
-	//})
+	class_v2.LayerNew(n, "Encoder", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicDense{
+			InActivator: &class_v2.ActivatorSigmoid{},
+			InLength:    160,
+		},
+	})
+
+	class_v2.LayerNew(n, "Encoder", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicDense{
+			InActivator: &class_v2.ActivatorSigmoid{},
+			InLength:    40,
+		},
+	})
 
 	class_v2.LayerNew(n, "Bottleneck", class_v2.LayerNewInstruction{
 		Inputs: n.LayersLast(),
 		Logic: &class_v2.LogicDense{
 			InActivator: &class_v2.ActivatorSigmoid{},
 			InLength:    20,
+		},
+	})
+
+	class_v2.LayerNew(n, "Decoder", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicDense{
+			InActivator: &class_v2.ActivatorSigmoid{},
+			InLength:    40,
+		},
+	})
+
+	class_v2.LayerNew(n, "Decoder", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicDense{
+			InActivator: &class_v2.ActivatorSigmoid{},
+			InLength:    160,
 		},
 	})
 

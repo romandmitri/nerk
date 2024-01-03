@@ -3,6 +3,7 @@ package class_v2
 import (
 	"encoding/json"
 	"fmt"
+	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_guid"
 	"nerk-core/src/common/utility/u_json"
@@ -103,7 +104,38 @@ func (l *LogicInputImage) Export() json.RawMessage {
 }
 
 func (l *LogicInputImage) PrintContent() {
-	l.Layer.Stack.Print()
+
+	stack := l.Layer.Stack
+
+	xMax := stack.Width()
+	yMax := stack.Height()
+	yMaxLen := len(fmt.Sprintf("%d", yMax-1))
+
+	printer := &ValuePrinter{
+		IsRGB: stack.Depth() == 3,
+	}
+
+	// TODO: reidenzon - Combine this with the Channels stack?!
+	if printer.IsRGB {
+		u_cli.PrintLn(fmt.Sprintf("↳ Image..."))
+		for y := 0; y < yMax; y++ {
+			u_cli.Print(fmt.Sprintf("  ↳ %s ",
+				u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
+			))
+			u_cli.PrintOut("[")
+			for x := 0; x < xMax; x++ {
+				vR := stack[0][x][y].Value
+				vG := stack[1][x][y].Value
+				vB := stack[2][x][y].Value
+				printer.PrintRGB(vR, vG, vB)
+			}
+			u_cli.PrintOut("] ")
+			u_cli.PrintEnd("")
+		}
+	}
+
+	u_cli.PrintLn(fmt.Sprintf("↳ Channels..."))
+	stack.Print(printer)
 }
 
 func (l *LogicInputImage) PrintDetails() string {

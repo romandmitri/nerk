@@ -1,7 +1,6 @@
 package class_v2
 
 import (
-	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_guid"
 )
 
@@ -66,9 +65,4 @@ func (n *Node) Export() *ExportNode {
 		Inputs: n.Inputs.Export(),
 	}
 	return node
-}
-
-func (n *Node) PrintPixel() {
-	u_cli.PrintOut(n.Value.CliPixel())
-	//u_cli.PrintOut(n.Value.CliString(1))
 }

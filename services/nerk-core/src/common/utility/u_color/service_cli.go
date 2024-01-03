@@ -6,6 +6,22 @@ import (
 	"unicode/utf8"
 )
 
+// https://www.lihaoyi.com/post/BuildyourownCommandLinewithANSIescapecodes.html
+// https://stackoverflow.com/questions/4842424/list-of-ansi-color-escape-sequences
+// https://github.com/termstandard/colors
+
+// NOTE
+// The following are all the same: "\033", "\u001B", "\x1B"
+
+const (
+
+	// TODO: reidenzon - Make this happen?! Ask team...
+	//CliReset = "\033[38;5;7m\033[48;5;16m"
+	//CliReset = "\033[38;5;7m"
+
+	CliReset = "\033[0m"
+)
+
 func CliColor(c Color, input string) string {
 	return c.Info().ColorCli + input + CliReset
 }
@@ -14,6 +30,10 @@ func CliColorFunc(c Color) func(string) string {
 	return func(input string) string {
 		return CliColor(c, input)
 	}
+}
+
+func CliRGB(r, g, b int, input string) string {
+	return fmt.Sprintf("\033[38;2;%d;%d;%dm%s\033[0m", r, g, b, input)
 }
 
 func CliBlue(input string) string         { return CliColor(ColorBlue, input) }

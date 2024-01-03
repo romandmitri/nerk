@@ -37,6 +37,15 @@ func (v Value) CliPixel() string {
 	return u_color.CliColor(v.Color(), v.Pixel())
 }
 
+func (v Value) CliPixelR() string { return u_color.CliRGB(int(v*255), 0, 0, "▓▓") }
+func (v Value) CliPixelG() string { return u_color.CliRGB(0, int(v*255), 0, "▓▓") }
+func (v Value) CliPixelB() string { return u_color.CliRGB(0, 0, int(v*255), "▓▓") }
+
+func (v Value) CliPixelW() string {
+	w := int(v * 255)
+	return u_color.CliRGB(w, w, w, "▓▓")
+}
+
 func (v Value) CliString(d int) string {
 	return u_color.CliColor(v.Color(), u_cli.PrintPadLeft(3+d, v.String(d)))
 }

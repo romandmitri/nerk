@@ -72,16 +72,10 @@ func (s NodeStack) Height() int {
 	return s[0].Height()
 }
 
-func (s NodeStack) Print() {
+func (s NodeStack) Print(p *ValuePrinter) {
 	u_cli.PrintLn(fmt.Sprintf("↳ NodeStack... depth[%s]",
 		u_color.CliYellow(fmt.Sprintf("%d", s.Depth())),
 	))
-
-	//p := u_progress.ProgressNew(s.Depth())
-	//for _, m := range s {
-	//	p.Increment()
-	//	m.PrintPixels(p)
-	//}
 
 	xMax := s.Width()
 	yMax := s.Height()
@@ -91,11 +85,11 @@ func (s NodeStack) Print() {
 		u_cli.Print(fmt.Sprintf("  ↳ %s ",
 			u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
 		))
-		for _, matrix := range s {
+		for d, matrix := range s {
 			u_cli.PrintOut("[")
 			for x := 0; x < xMax; x++ {
 				node := matrix[x][y]
-				node.PrintPixel()
+				p.PrintDepth(node.Value, d)
 			}
 			u_cli.PrintOut("] ")
 		}

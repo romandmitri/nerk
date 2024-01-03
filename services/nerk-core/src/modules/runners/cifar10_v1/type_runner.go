@@ -59,9 +59,9 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 
 		Labels: labelList,
 
-		//Builder: &Builder01{},
+		Builder: &Builder01{},
 		//Builder: &Builder02{},
-		Builder: &Builder03{},
+		//Builder: &Builder03{},
 
 		IteratorInstruction: class_v2.IteratorInstruction{
 			//IsInstancePrint: true,
@@ -83,8 +83,8 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 }
 
 func (r *Runner) Execute() {
-	//r.RunTrain()
-	r.RunTest()
+	r.RunTrain()
+	//r.RunTest()
 }
 
 func (r *Runner) RunTrain() {

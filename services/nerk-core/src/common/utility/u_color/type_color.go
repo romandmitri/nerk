@@ -1,7 +1,5 @@
 package u_color
 
-// https://www.lihaoyi.com/post/BuildyourownCommandLinewithANSIescapecodes.html
-
 type Color string
 
 const (
@@ -18,18 +16,6 @@ const (
 	ColorRedLight     Color = "red-light"
 	ColorYellow       Color = "yellow"
 	ColorYellowLight  Color = "yellow-light"
-)
-
-// NOTE
-// The following are all the same: "\033", "\u001B", "\x1B"
-
-const (
-
-	// TODO: reidenzon - Make this happen?! Ask team...
-	//CliReset = "\033[38;5;7m\033[48;5;16m"
-	//CliReset = "\033[38;5;7m"
-
-	CliReset = "\033[0m"
 )
 
 func (c Color) String() string {

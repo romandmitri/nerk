@@ -168,8 +168,8 @@ func (l *LogicDense) PrintContent() {
 		node := vector[v]
 		u_cli.Print(fmt.Sprintf("    ↳ %s v[%s] d[%s]",
 			u_cli.PrintPadLeft(vMaxLen, u_color.CliGrey(fmt.Sprintf("%d", v))),
-			node.Value.CliString(2),
-			node.Delta.CliString(3),
+			node.Value.CliString(6),
+			node.Delta.CliString(6),
 		))
 		node.Inputs.PrintWeights(128)
 		if v >= 12 {

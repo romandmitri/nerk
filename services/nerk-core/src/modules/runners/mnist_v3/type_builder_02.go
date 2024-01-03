@@ -23,9 +23,30 @@ func (b *Builder02) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 
 	class_v2.LayerNew(n, "Encoder", class_v2.LayerNewInstruction{
 		Inputs: n.LayersLast(),
-		Logic: &class_v2.LogicDense{
-			InActivator: &class_v2.ActivatorSigmoid{},
-			InLength:    160,
+		Logic: &class_v2.LogicConvolution{
+			In: class_v2.LogicConvolutionInstruction{
+				Activator: &class_v2.ActivatorSigmoid{},
+				Filters:   8,
+				Filter:    class_v2.FilterInstruction{Width: 7, Height: 7, Stride: 2},
+			},
+		},
+	})
+
+	//class_v2.LayerNew(n, "Encoder", class_v2.LayerNewInstruction{
+	//	Inputs: n.LayersLast(),
+	//	Logic: &class_v2.LogicPoolMax{
+	//		InFilter: class_v2.FilterInstructionNew(2),
+	//	},
+	//})
+
+	class_v2.LayerNew(n, "Encoder", class_v2.LayerNewInstruction{
+		Inputs: n.LayersLast(),
+		Logic: &class_v2.LogicConvolution{
+			In: class_v2.LogicConvolutionInstruction{
+				Activator: &class_v2.ActivatorSigmoid{},
+				Filters:   6,
+				Filter:    class_v2.FilterInstruction{Width: 3, Height: 3, Stride: 1},
+			},
 		},
 	})
 
@@ -50,14 +71,6 @@ func (b *Builder02) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 		Logic: &class_v2.LogicDense{
 			InActivator: &class_v2.ActivatorSigmoid{},
 			InLength:    80,
-		},
-	})
-
-	class_v2.LayerNew(n, "Decoder", class_v2.LayerNewInstruction{
-		Inputs: n.LayersLast(),
-		Logic: &class_v2.LogicDense{
-			InActivator: &class_v2.ActivatorSigmoid{},
-			InLength:    160,
 		},
 	})
 

@@ -44,7 +44,7 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 
 		Guid: u_guid.NewShort(),
 
-		Builder: &Builder01{},
+		Builder: &Builder02{},
 		//Builder: &class_v2.BuilderImport{Path: "2023/12/20231228-2017-3422-8135-b8fea11478bb-0.982100.json"},
 
 		IteratorInstruction: class_v2.IteratorInstruction{
@@ -58,7 +58,7 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 			//IsEpochEnter: true,
 			IsEpochSleep: true,
 
-			LimitEpoch:    1,
+			LimitEpoch:    10,
 			LimitInstance: 60000, // 60000,
 		},
 	}
@@ -148,19 +148,19 @@ func (r *Runner) PumlDiagram() string {
 }
 
 func (r *Runner) PumlDiagramRunner() string {
-	return fmt.Sprintf(`
+	out := ""
+	out += fmt.Sprintf(`
 rectangle %s [
 **Runner**
 ==
 type: %s
 ]
-%s ..> %s
 `,
 		r.PumlId(),
 		r.Type().Puml(),
-		r.PumlId(),
-		r.Network.PumlId(),
 	)
+	out += fmt.Sprintf("\n%s .> %s\n", r.PumlId(), r.Network.PumlId())
+	return out
 }
 
 func (r *Runner) PumlId() u_puml.Id {

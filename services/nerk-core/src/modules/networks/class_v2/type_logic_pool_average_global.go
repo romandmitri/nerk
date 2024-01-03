@@ -133,7 +133,7 @@ func (l *LogicPoolAverageGlobal) PrintContent() {
 	stack := l.Layer.Stack
 
 	if stack.Depth() > 10 {
-		stack.Print()
+		stack.Print(&ValuePrinter{})
 		return
 	}
 

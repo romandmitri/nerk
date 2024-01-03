@@ -22,11 +22,10 @@ func ApiNetworkDiagram(ctx *u_ctxtype_api.Context) {
 	// language=PUML
 	out := u_lang.Translated(`@startuml
 
-left to right direction
-
 title "Network\n{copyright}"
 
-skinparam monochrome reverse
+'left to right direction
+'skinparam monochrome reverse
 
 {diagram}
 

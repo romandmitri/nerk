@@ -71,13 +71,14 @@ func (m NodeMatrix) PrintPixels(p *u_progress.Progress) {
 	xMax := m.Width()
 	yMax := m.Height()
 	yMaxLen := len(fmt.Sprintf("%d", yMax-1))
+	printer := &ValuePrinter{}
 	for y := 0; y < yMax; y++ {
 		u_cli.Print(fmt.Sprintf("    ↳ %s [",
 			u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
 		))
 		for x := 0; x < xMax; x++ {
 			node := m[x][y]
-			node.PrintPixel()
+			printer.Print(node.Value)
 		}
 		u_cli.PrintEnd("]")
 	}

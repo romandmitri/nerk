@@ -135,22 +135,26 @@ func (l *LogicTruthImage) PrintContent() {
 
 	u_cli.PrintLn(fmt.Sprintf("↳ Output..."))
 
-	s := l.Layer.Stack
+	stack := l.Layer.Stack
 
-	xMax := s.Width()
-	yMax := s.Height()
+	xMax := stack.Width()
+	yMax := stack.Height()
 	yMaxLen := len(fmt.Sprintf("%d", yMax-1))
+
+	printer := &ValuePrinter{
+		IsRGB: stack.Depth() == 3,
+	}
 
 	for y := 0; y < yMax; y++ {
 		u_cli.Print(fmt.Sprintf("  ↳ %s ",
 			u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
 		))
-		for _, matrix := range s {
+		for d, matrix := range stack {
 			u_cli.PrintOut("[")
 			for x := 0; x < xMax; x++ {
 				node := matrix[x][y]
 				nodeInput := node.Inputs[0].Input
-				nodeInput.PrintPixel()
+				printer.PrintDepth(nodeInput.Value, d)
 			}
 			u_cli.PrintOut("] ")
 		}
@@ -158,7 +162,7 @@ func (l *LogicTruthImage) PrintContent() {
 	}
 
 	u_cli.PrintLn(fmt.Sprintf("↳ Truth..."))
-	l.Layer.Stack.Print()
+	stack.Print(printer)
 }
 
 func (l *LogicTruthImage) PrintDetails() string {

@@ -144,7 +144,7 @@ func (l *LogicPoolMax) Export() json.RawMessage {
 }
 
 func (l *LogicPoolMax) PrintContent() {
-	l.Layer.Stack.Print()
+	l.Layer.Stack.Print(&ValuePrinter{})
 }
 
 func (l *LogicPoolMax) PrintDetails() string {

@@ -143,7 +143,8 @@ func (n *Network) PumlDiagram() string {
 
 func (n *Network) PumlNetwork() string {
 	layerList := n.Layers()
-	return fmt.Sprintf(`
+	out := ""
+	out += fmt.Sprintf(`
 rectangle %s [
 **Network**
 ==
@@ -153,7 +154,6 @@ layers: %s
 weights: %s
 edges: %s
 ]
-%s ..> %s
 `,
 		n.PumlId(),
 		n.Builder.Type().Puml(),
@@ -161,9 +161,9 @@ edges: %s
 		Shape(fmt.Sprintf("%d", layerList.Length())).Puml(),
 		n.Weights.Shape().Puml(),
 		layerList.EdgeMap().Shape().Puml(),
-		n.PumlId(),
-		n.LayerInput.PumlId(),
 	)
+	out += fmt.Sprintf("\n%s .> %s\n", n.PumlId(), n.LayerInput.PumlId())
+	return out
 }
 
 func (n *Network) ResultReset() {

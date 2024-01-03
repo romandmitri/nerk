@@ -1,6 +1,8 @@
 package dev
 
 import (
+	"nerk-core/src/common/utility/u_cli"
+	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_ctx/u_ctxtype_cli"
 	"nerk-core/src/common/utility/u_thread"
 	"nerk-core/src/modules/networks/class_v2"
@@ -8,8 +10,22 @@ import (
 
 func CliDevRun(ctx *u_ctxtype_cli.Context) {
 	// TODO: reidenzon - Do something!
-	cliDevRunThreadManager(ctx)
+	cliDevRunCliColors(ctx)
+	//cliDevRunThreadManager(ctx)
 	//cliDevRunWeightAdd(ctx)
+}
+
+func cliDevRunCliColors(ctx *u_ctxtype_cli.Context) {
+	u_cli.PrintLn("Colors...")
+	for r := 0; r < 255; r += 20 {
+		for g := 0; g < 255; g += 20 {
+			for b := 0; b < 255; b += 20 {
+				print(u_color.CliRGB(r, g, b, "▓▓"))
+			}
+		}
+		print("\n")
+	}
+	u_cli.PrintEnd("")
 }
 
 func cliDevRunThreadManager(ctx *u_ctxtype_cli.Context) {
