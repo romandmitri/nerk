@@ -1,19 +1,15 @@
 package mnist_v2
 
 import (
-	"encoding/csv"
 	"fmt"
-	"io"
 	"nerk-core/src/common/adapters/u_puml"
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_ctx"
-	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_guid"
 	"nerk-core/src/modules/network/network_type"
 	"nerk-core/src/modules/networks/class_v2"
-	"os"
 )
 
 const Type network_type.RunnerType = "mnist-v2"
@@ -102,31 +98,8 @@ func (r *Runner) LoadInstanceList(label string, path string) class_v2.InstanceLi
 	u_cli.PrintLn("")
 	u_cli.Print(fmt.Sprintf("Reading... [%s]... ", u_color.CliCyan(label)))
 
-	instanceList := class_v2.InstanceList{}
-
-	var err error
-
-	f, err := os.Open(path)
-	u_error.Handle(err)
-	defer f.Close()
-
-	csvReader := csv.NewReader(f)
-	_, err = csvReader.Read() // skip header
-	u_error.Handle(err)
-
 	encoder := &EncoderCsv{Width: 28, Height: 28}
-
-	for {
-		row, err := csvReader.Read()
-		if err == io.EOF {
-			break
-		}
-		u_error.Handle(err)
-		instanceList.Append(encoder.Encode(row))
-		if r.IteratorInstruction.LimitInstance == len(instanceList) {
-			break
-		}
-	}
+	instanceList := encoder.EncodeList(path, r.IteratorInstruction.LimitInstance)
 
 	u_cli.PrintOut(fmt.Sprintf("[%s]... ", instanceList.CliLength()))
 	u_cli.PrintEndOk()

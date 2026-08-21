@@ -81,6 +81,24 @@ func (s NodeStack) Print(p *ValuePrinter) {
 	yMax := s.Height()
 	yMaxLen := len(fmt.Sprintf("%d", yMax-1))
 
+	if p.IsRGB {
+		for y := 0; y < yMax; y++ {
+			u_cli.Print(fmt.Sprintf("  ↳ %s ",
+				u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
+			))
+			u_cli.PrintOut("[")
+			for x := 0; x < xMax; x++ {
+				vR := s[0][x][y].Value
+				vG := s[1][x][y].Value
+				vB := s[2][x][y].Value
+				p.PrintRGB(vR, vG, vB)
+			}
+			u_cli.PrintOut("] ")
+			u_cli.PrintEnd("")
+		}
+		return
+	}
+
 	for y := 0; y < yMax; y++ {
 		u_cli.Print(fmt.Sprintf("  ↳ %s ",
 			u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
@@ -89,6 +107,49 @@ func (s NodeStack) Print(p *ValuePrinter) {
 			u_cli.PrintOut("[")
 			for x := 0; x < xMax; x++ {
 				node := matrix[x][y]
+				p.PrintDepth(node.Value, d)
+			}
+			u_cli.PrintOut("] ")
+		}
+		u_cli.PrintEnd("")
+	}
+}
+
+func (s NodeStack) PrintInput(p *ValuePrinter) {
+	u_cli.PrintLn(fmt.Sprintf("↳ NodeStack... depth[%s]",
+		u_color.CliYellow(fmt.Sprintf("%d", s.Depth())),
+	))
+
+	xMax := s.Width()
+	yMax := s.Height()
+	yMaxLen := len(fmt.Sprintf("%d", yMax-1))
+
+	if p.IsRGB {
+		for y := 0; y < yMax; y++ {
+			u_cli.Print(fmt.Sprintf("  ↳ %s ",
+				u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
+			))
+			u_cli.PrintOut("[")
+			for x := 0; x < xMax; x++ {
+				vR := s[0][x][y].Inputs[0].Input.Value
+				vG := s[1][x][y].Inputs[0].Input.Value
+				vB := s[2][x][y].Inputs[0].Input.Value
+				p.PrintRGB(vR, vG, vB)
+			}
+			u_cli.PrintOut("] ")
+			u_cli.PrintEnd("")
+		}
+		return
+	}
+
+	for y := 0; y < yMax; y++ {
+		u_cli.Print(fmt.Sprintf("  ↳ %s ",
+			u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
+		))
+		for d, matrix := range s {
+			u_cli.PrintOut("[")
+			for x := 0; x < xMax; x++ {
+				node := matrix[x][y].Inputs[0].Input
 				p.PrintDepth(node.Value, d)
 			}
 			u_cli.PrintOut("] ")

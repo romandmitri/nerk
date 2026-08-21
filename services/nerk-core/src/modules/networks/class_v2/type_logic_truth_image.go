@@ -55,7 +55,7 @@ func (l *LogicTruthImage) Init(in *Layer) {
 	}
 
 	if inNodes.Length() != depth*width*height {
-		u_error.Throw("truth: inNodes.Length != InLabels.Length")
+		u_error.Throw("LogicTruthImage: inNodes.Length != InLabels.Length")
 	}
 
 	stack := NodeStackNew(depth, width, height)
@@ -133,36 +133,20 @@ func (l *LogicTruthImage) Export() json.RawMessage {
 
 func (l *LogicTruthImage) PrintContent() {
 
-	u_cli.PrintLn(fmt.Sprintf("↳ Output..."))
-
 	stack := l.Layer.Stack
-
-	xMax := stack.Width()
-	yMax := stack.Height()
-	yMaxLen := len(fmt.Sprintf("%d", yMax-1))
 
 	printer := &ValuePrinter{
 		IsRGB: stack.Depth() == 3,
 	}
 
-	for y := 0; y < yMax; y++ {
-		u_cli.Print(fmt.Sprintf("  ↳ %s ",
-			u_cli.PrintPadLeft(yMaxLen, u_color.CliGrey(fmt.Sprintf("%d", y))),
-		))
-		for d, matrix := range stack {
-			u_cli.PrintOut("[")
-			for x := 0; x < xMax; x++ {
-				node := matrix[x][y]
-				nodeInput := node.Inputs[0].Input
-				printer.PrintDepth(nodeInput.Value, d)
-			}
-			u_cli.PrintOut("] ")
-		}
-		u_cli.PrintEnd("")
-	}
+	// TODO: reidenzon - Print side by side... if single channel, or single RGB output.
 
-	u_cli.PrintLn(fmt.Sprintf("↳ Truth..."))
-	stack.Print(printer)
+	u_cli.PrintLn(fmt.Sprintf("↳ Output..."))
+	stack.PrintInput(printer)
+
+	//u_cli.PrintLn(fmt.Sprintf("↳ Truth..."))
+	//stack.Print(printer)
+	l.Layer.Network.LayerInput.Print()
 }
 
 func (l *LogicTruthImage) PrintDetails() string {

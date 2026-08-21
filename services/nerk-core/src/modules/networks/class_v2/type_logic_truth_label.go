@@ -155,6 +155,8 @@ func (l *LogicTruthLabel) PrintContent() {
 			node.Delta.CliString(3),
 		))
 	}
+
+	l.Layer.Network.LayerInput.Print()
 }
 
 func (l *LogicTruthLabel) PrintDetails() string {

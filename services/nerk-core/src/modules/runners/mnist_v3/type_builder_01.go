@@ -65,7 +65,7 @@ func (b *Builder01) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 		Inputs: n.LayersLast(),
 		Logic: &class_v2.LogicDense{
 			InActivator: &class_v2.ActivatorSigmoid{},
-			InLength:    784,
+			InLength:    28 * 28,
 		},
 	})
 

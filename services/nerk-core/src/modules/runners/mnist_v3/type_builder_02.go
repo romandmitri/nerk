@@ -14,6 +14,7 @@ func (b *Builder02) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 	// #1 Test: xx%
 
 	n := class_v2.NetworkNew(in.Ctx, b)
+	n.Learner = &class_v2.Learner{Rate: 0.05, Decay: 1}
 
 	n.LayerInput = class_v2.LayerNew(n, "Input", class_v2.LayerNewInstruction{
 		Logic: &class_v2.LogicInputImage{
@@ -78,7 +79,7 @@ func (b *Builder02) Build(in class_v2.BuilderInstruction) *class_v2.Network {
 		Inputs: n.LayersLast(),
 		Logic: &class_v2.LogicDense{
 			InActivator: &class_v2.ActivatorSigmoid{},
-			InLength:    784,
+			InLength:    28 * 28,
 		},
 	})
 

@@ -1,19 +1,16 @@
 package mnist_v3
 
 import (
-	"encoding/csv"
 	"fmt"
-	"io"
 	"nerk-core/src/common/adapters/u_puml"
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_ctx"
-	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_guid"
 	"nerk-core/src/modules/network/network_type"
 	"nerk-core/src/modules/networks/class_v2"
-	"os"
+	"nerk-core/src/modules/runners/mnist_v2"
 )
 
 const Type network_type.RunnerType = "mnist-v3"
@@ -48,8 +45,8 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 		//Builder: &class_v2.BuilderImport{Path: "2023/12/20231228-2017-3422-8135-b8fea11478bb-0.982100.json"},
 
 		IteratorInstruction: class_v2.IteratorInstruction{
-			//IsInstancePrint: true,
-			//IsInstanceEnter: true,
+			IsInstancePrint: true,
+			IsInstanceEnter: true,
 
 			IsIntervalPrint: true,
 			//IsIntervalEnter: true,
@@ -100,31 +97,8 @@ func (r *Runner) LoadInstanceList(label string, path string) class_v2.InstanceLi
 	u_cli.PrintLn("")
 	u_cli.Print(fmt.Sprintf("Reading... [%s]... ", u_color.CliCyan(label)))
 
-	instanceList := class_v2.InstanceList{}
-
-	var err error
-
-	f, err := os.Open(path)
-	u_error.Handle(err)
-	defer f.Close()
-
-	csvReader := csv.NewReader(f)
-	_, err = csvReader.Read() // skip header
-	u_error.Handle(err)
-
-	encoder := &EncoderCsv{Width: 28, Height: 28}
-
-	for {
-		row, err := csvReader.Read()
-		if err == io.EOF {
-			break
-		}
-		u_error.Handle(err)
-		instanceList.Append(encoder.Encode(row))
-		if r.IteratorInstruction.LimitInstance == len(instanceList) {
-			break
-		}
-	}
+	encoder := &mnist_v2.EncoderCsv{Width: 28, Height: 28}
+	instanceList := encoder.EncodeList(path, r.IteratorInstruction.LimitInstance)
 
 	u_cli.PrintOut(fmt.Sprintf("[%s]... ", instanceList.CliLength()))
 	u_cli.PrintEndOk()
@@ -218,6 +192,7 @@ func (r *Runner) TrainNetwork() {
 			r.Iterator.WrapInterval()
 		}
 
+		// TODO: reidenzon - Need an working test before accuracy numbers become relevant.
 		//for _, instance := range network.InstanceListTest {
 		//	network.ApplyInstance(instance)
 		//	network.Result.Tested(instance)

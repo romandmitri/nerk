@@ -1,19 +1,15 @@
 package cifar10_v1
 
 import (
-	"bufio"
 	"fmt"
-	"io"
 	"nerk-core/src/common/adapters/u_puml"
 	"nerk-core/src/common/config"
 	"nerk-core/src/common/utility/u_cli"
 	"nerk-core/src/common/utility/u_color"
 	"nerk-core/src/common/utility/u_ctx"
-	"nerk-core/src/common/utility/u_error"
 	"nerk-core/src/common/utility/u_guid"
 	"nerk-core/src/modules/network/network_type"
 	"nerk-core/src/modules/networks/class_v2"
-	"os"
 )
 
 const Type network_type.RunnerType = "cifar10-v1"
@@ -40,18 +36,7 @@ func Register() {
 }
 
 func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
-	labelList := class_v2.LabelList{
-		"airplane",
-		"automobile",
-		"bird",
-		"cat",
-		"deer",
-		"dog",
-		"frog",
-		"horse",
-		"ship",
-		"truck",
-	}
+	labelList := class_v2.LabelList{"airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"}
 	runner := &Runner{
 		Ctx: ctx,
 
@@ -59,9 +44,9 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 
 		Labels: labelList,
 
-		Builder: &Builder01{},
+		//Builder: &Builder01{},
 		//Builder: &Builder02{},
-		//Builder: &Builder03{},
+		Builder: &Builder03{},
 
 		IteratorInstruction: class_v2.IteratorInstruction{
 			//IsInstancePrint: true,
@@ -69,13 +54,13 @@ func RunnerNew(ctx u_ctx.Interface) network_type.Runner {
 
 			IsIntervalPrint: true,
 			//IsIntervalEnter: true,
-			//IsIntervalSleep: true,
+			IsIntervalSleep: true,
 
 			//IsEpochEnter: true,
 			IsEpochSleep: true,
 
-			LimitEpoch:    100,
-			LimitInstance: 10000, // 10000,
+			LimitEpoch: 3000,
+			//LimitInstance: 10000, // 10000,
 		},
 	}
 	runner.GenerateNetwork()
@@ -117,50 +102,8 @@ func (r *Runner) LoadInstanceList(inLabel string, path string) class_v2.Instance
 	u_cli.PrintLn("")
 	u_cli.Print(fmt.Sprintf("Reading... [%s]... ", u_color.CliCyan(inLabel)))
 
-	instanceList := class_v2.InstanceList{}
-
-	var err error
-
-	f, err := os.Open(path)
-	u_error.Handle(err)
-	defer f.Close()
-
-	// https://stackoverflow.com/questions/61528083/processing-a-file-byte-by-byte-in-go
-	byteReader := bufio.NewReader(f)
-
-	encoder := &EncoderBinary{
-		Labels: r.Labels,
-		Width:  32,
-		Height: 32,
-	}
-
-	for {
-		// https://www.cs.toronto.edu/~kriz/cifar.html
-
-		label, err := byteReader.ReadByte() // label
-		if err == io.EOF {
-			break
-		}
-		u_error.Handle(err)
-
-		red := make([]byte, 1024)
-		_, err = io.ReadFull(byteReader, red)
-		u_error.Handle(err)
-
-		green := make([]byte, 1024)
-		_, err = io.ReadFull(byteReader, green)
-		u_error.Handle(err)
-
-		blue := make([]byte, 1024)
-		_, err = io.ReadFull(byteReader, blue)
-		u_error.Handle(err)
-
-		instanceList.Append(encoder.Encode(label, red, green, blue))
-
-		if r.IteratorInstruction.LimitInstance == len(instanceList) {
-			break
-		}
-	}
+	encoder := &EncoderBinary{Labels: r.Labels, Width: 32, Height: 32}
+	instanceList := encoder.EncodeList(path, r.IteratorInstruction.LimitInstance)
 
 	u_cli.PrintOut(fmt.Sprintf("[%s]... ", instanceList.CliLength()))
 	u_cli.PrintEndOk()
