@@ -16,7 +16,7 @@ func Load() {
 	V.AppRoot = "/src"
 	V.AppTmp = "/tmp"
 	V.AppTimeStart = time.Now()
-	V.AppVersion = "0.2.0"
+	V.AppVersion = "0.2.1"
 
 	// Authentication.
 	V.AuthenticationJwtDuration = initInt("NERK_CORE_AUTHENTICATION_JWT_DURATION", 10) // minutes

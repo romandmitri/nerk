@@ -1,6 +1,6 @@
 {
 	"name": "nerk-web",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"private": true,
 	"dependencies": {
 		"formik": "2.4.5",

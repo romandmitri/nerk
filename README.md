@@ -1,6 +1,17 @@
+> Looking to hire me? Check out my [introduction](https://github.com/romandmitri/introduction) repository for a curated list!
+
+---
+
 # nerk
 
-## Version `v0.2.0`
+NERK is a neural network built completely from scratch using Go. It achieves **98.2%** accuracy on `MINST` dataset using only **4K** weights and ~ **12m** of
+training. I am very proud of this.
+
+<img src="docs/images/network-training.jpg" alt="Network layer structure and training output/logs.">
+
+---
+
+## Version `v0.2.1`
 
 ## Development (aka `local` environment)
 
